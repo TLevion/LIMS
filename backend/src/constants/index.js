@@ -34,6 +34,9 @@ const DEFAULTS = Object.freeze({
   CATEGORY: CATEGORIES.COMPONENT,
 });
 
+/** bcrypt work factor, shared by the API and seed.js (finding D9: seed used 10, the API 12). */
+const BCRYPT_COST = 12;
+
 const PG_ERRORS = Object.freeze({
   UNIQUE_VIOLATION: '23505',
   FOREIGN_KEY_VIOLATION: '23503',
@@ -51,4 +54,5 @@ module.exports = {
   LOCATION_TYPES,
   DEFAULTS,
   PG_ERRORS,
+  BCRYPT_COST,
 };

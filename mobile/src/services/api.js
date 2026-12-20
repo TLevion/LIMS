@@ -1,5 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-
 class ApiError extends Error {
   constructor(message, status, data) {
     super(message);
@@ -56,15 +54,16 @@ export function createApiClient(baseUrl, token) {
   const headers = {
     'Content-Type': 'application/json',
     Accept: 'application/json',
-    'Pinggy-No-Warning': 'true', // 🔥 Disables tunnel warning splash screens
   };
 
   if (token) {
-    const cleanToken = token.startsWith('"') && token.endsWith('"') ? token.slice(1, -1) : token;
-    headers.Authorization = `Bearer ${cleanToken.trim()}`;
+    headers.Authorization = `Bearer ${token}`;
   }
 
   async function request(path, options = {}) {
+    if (!baseUrl) {
+      throw new ApiError('Server address is not configured. Set EXPO_PUBLIC_API_URL and restart the app.', 0, null);
+    }
     const url = `${baseUrl.replace(/\/$/, '')}${path}`;
     const response = await fetch(url, {
       ...options,
@@ -91,12 +90,6 @@ export function createApiClient(baseUrl, token) {
       request('/api/auth/provision-user', {
         method: 'POST',
         body: JSON.stringify(payload),
-      }),
-
-    devLogin: (email, role) =>
-      request('/api/auth/dev-login', {
-        method: 'POST',
-        body: JSON.stringify({ email, role }),
       }),
 
     // ==========================================

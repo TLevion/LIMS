@@ -191,7 +191,7 @@ export default function CartScreen() {
                         onPress={() => handleReleaseCustody(item)}
                         activeOpacity={0.8}
                       >
-                        <Ionicons name="return-up-back-outline" size={18} color="#fff" />
+                        <Ionicons name="return-up-back-outline" size={18} color={colors.white} />
                         <Text style={styles.releaseBtnText}>Release & Restock</Text>
                       </TouchableOpacity>
                     )}
@@ -273,7 +273,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
     borderRadius: radii.lg,
     paddingVertical: spacing.md,
-    shadowColor: '#000',
+    shadowColor: colors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
     shadowRadius: 4,
@@ -428,7 +428,7 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   releaseBtnText: { 
-    color: '#fff', 
+    color: colors.white, 
     fontSize: 14, 
     fontWeight: '700',
     letterSpacing: 0.5,

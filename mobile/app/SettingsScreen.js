@@ -38,10 +38,10 @@ export default function SettingsScreen() {
 
   const getRoleColor = (role) => {
     switch(role) {
-      case 'Admin': return '#7C3AED'; // Deep purple matching Figma
-      case 'Manager': return '#F59E0B'; // Amber matching Figma
-      case 'Technician': return '#10B981'; // Emerald matching Figma
-      default: return colors.primary || '#3B82F6';
+      case 'Admin': return colors.admin; // Deep purple matching Figma
+      case 'Manager': return colors.amber; // Amber matching Figma
+      case 'Technician': return colors.emerald; // Emerald matching Figma
+      default: return colors.primary || colors.blue500;
     }
   };
 
@@ -82,7 +82,7 @@ export default function SettingsScreen() {
           {/* PAGE HEADER SECTOR */}
           <View style={styles.headerSection}>
             <View style={styles.headerTitleRow}>
-              <Ionicons name="settings-outline" size={24} color="#475569" style={styles.headerIcon} />
+              <Ionicons name="settings-outline" size={24} color={colors.slate600} style={styles.headerIcon} />
               <Text style={styles.headerText}>Settings</Text>
             </View>
             <Text style={styles.headerSubtext}>Manage your account details and preferences</Text>
@@ -108,7 +108,7 @@ export default function SettingsScreen() {
               <View style={styles.detailsGrid}>
                 {/* Row 1: Full Name */}
                 <View style={styles.gridItem}>
-                  <Ionicons name="person-outline" size={18} color="#94A3B8" style={styles.gridIcon} />
+                  <Ionicons name="person-outline" size={18} color={colors.textMuted} style={styles.gridIcon} />
                   <View style={styles.fieldContent}>
                     <Text style={styles.fieldLabel}>Full Name</Text>
                     <Text style={styles.fieldValue}>{user?.name || 'N/A'}</Text>
@@ -117,7 +117,7 @@ export default function SettingsScreen() {
 
                 {/* Row 2: Email Address */}
                 <View style={styles.gridItem}>
-                  <Ionicons name="mail-outline" size={18} color="#94A3B8" style={styles.gridIcon} />
+                  <Ionicons name="mail-outline" size={18} color={colors.textMuted} style={styles.gridIcon} />
                   <View style={styles.fieldContent}>
                     <Text style={styles.fieldLabel}>Email Address</Text>
                     <Text style={styles.fieldValue}>{user?.email || 'N/A'}</Text>
@@ -126,7 +126,7 @@ export default function SettingsScreen() {
 
                 {/* Row 3: System Role Badge Entry */}
                 <View style={styles.gridItem}>
-                  <Ionicons name="shield-checkmark-outline" size={18} color="#94A3B8" style={styles.gridIcon} />
+                  <Ionicons name="shield-checkmark-outline" size={18} color={colors.textMuted} style={styles.gridIcon} />
                   <View style={styles.fieldContent}>
                     <Text style={styles.fieldLabel}>System Role</Text>
                     <View style={[styles.roleBadge, { backgroundColor: roleColor + '15' }]}>
@@ -137,7 +137,7 @@ export default function SettingsScreen() {
 
                 {/* Row 4: Designation */}
                 <View style={styles.gridItem}>
-                  <Ionicons name="briefcase-outline" size={18} color="#94A3B8" style={styles.gridIcon} />
+                  <Ionicons name="briefcase-outline" size={18} color={colors.textMuted} style={styles.gridIcon} />
                   <View style={styles.fieldContent}>
                     <Text style={styles.fieldLabel}>Designation</Text>
                     <Text style={styles.fieldValue}>{user?.designation || 'N/A'}</Text>
@@ -154,7 +154,7 @@ export default function SettingsScreen() {
               <Text style={styles.logoutCardSubtitle}>End your current session securely</Text>
             </View>
             <TouchableOpacity style={styles.logoutBtn} onPress={logout} activeOpacity={0.8}>
-              <Ionicons name="log-out-outline" size={16} color="#fff" />
+              <Ionicons name="log-out-outline" size={16} color={colors.white} />
               <Text style={styles.logoutBtnText}>Sign Out</Text>
             </TouchableOpacity>
           </View>
@@ -173,7 +173,7 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC', // Crisp slate layout container canvas background
+    backgroundColor: colors.slate50, // Crisp slate layout container canvas background
   },
   scrollView: {
     flex: 1,
@@ -203,20 +203,20 @@ const styles = StyleSheet.create({
   headerText: {
     fontSize: 24,
     fontWeight: '700',
-    color: '#0F172A',
+    color: colors.text,
   },
   headerSubtext: {
     fontSize: 14,
-    color: '#64748B',
+    color: colors.textSecondary,
     marginTop: 2,
   },
   profileCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.white,
     borderRadius: radii.xxl || 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     overflow: 'hidden',
-    shadowColor: '#0F172A',
+    shadowColor: colors.text,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
     shadowRadius: 3,
@@ -224,10 +224,10 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   avatarBanner: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: colors.slate50,
     padding: 24,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: colors.background,
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -239,7 +239,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 20,
-    shadowColor: '#4338CA',
+    shadowColor: colors.indigo700,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
     shadowRadius: 4,
@@ -247,7 +247,7 @@ const styles = StyleSheet.create({
   avatarText: {
     fontSize: 24,
     fontWeight: '700',
-    color: '#4338CA',
+    color: colors.indigo700,
   },
   avatarMetadata: {
     flex: 1,
@@ -255,12 +255,12 @@ const styles = StyleSheet.create({
   userName: {
     fontSize: 20,
     fontWeight: '700',
-    color: '#0F172A',
+    color: colors.text,
     marginBottom: 2,
   },
   userDesignation: {
     fontSize: 14,
-    color: '#64748B',
+    color: colors.textSecondary,
     fontWeight: '500',
   },
   cardContentBody: {
@@ -269,7 +269,7 @@ const styles = StyleSheet.create({
   cardSectionTitle: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#1E293B',
+    color: colors.slate800,
     textTransform: 'uppercase',
     letterSpacing: 1,
     marginBottom: 20,
@@ -291,13 +291,13 @@ const styles = StyleSheet.create({
   fieldLabel: {
     fontSize: 13,
     fontWeight: '500',
-    color: '#64748B',
+    color: colors.textSecondary,
     marginBottom: 2,
   },
   fieldValue: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#0F172A',
+    color: colors.text,
   },
   roleBadge: {
     alignSelf: 'flex-start',
@@ -311,9 +311,9 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   logoutCard: {
-    backgroundColor: '#FFF1F2',
+    backgroundColor: colors.rose50,
     borderWidth: 1,
-    borderColor: '#FFE4E6',
+    borderColor: colors.rose100,
     borderRadius: radii.xxl || 16,
     padding: 24,
     flexDirection: 'row',
@@ -333,7 +333,7 @@ const styles = StyleSheet.create({
   },
   logoutCardSubtitle: {
     fontSize: 14,
-    color: '#BE123C',
+    color: colors.rose700,
     opacity: 0.8,
     marginTop: 2,
   },
@@ -342,18 +342,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#E11D48',
+    backgroundColor: colors.rose600,
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: radii.xl || 12,
-    shadowColor: '#E11D48',
+    shadowColor: colors.rose600,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 2,
   },
   logoutBtnText: {
-    color: '#FFFFFF',
+    color: colors.white,
     fontSize: 14,
     fontWeight: '500',
   },
@@ -365,12 +365,12 @@ const styles = StyleSheet.create({
   versionText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#94A3B8',
+    color: colors.textMuted,
     letterSpacing: 0.5,
   },
   versionSubtext: {
     fontSize: 10,
-    color: '#94A3B8',
+    color: colors.textMuted,
     marginTop: 2,
     textAlign: 'center',
   },

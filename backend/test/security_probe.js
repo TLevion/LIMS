@@ -48,10 +48,30 @@ const login = async (email, role) => (await call('POST', '/api/auth/login', null
   r = await call('POST', '/api/auth/dev-login', null, { email: 'x@evil.io', role: 'Admin' });
   const forged = r.body && r.body.token;
   const m = forged ? await call('GET', '/api/items/locations/manifest', forged) : { status: 'n/a' };
-  record('Unauthenticated dev-login as Admin (NODE_ENV unset)', r.status, forged ? `forged token accepted by Admin route: HTTP ${m.status}` : 'no token issued');
+  record('Unauthenticated dev-login as Admin (NODE_ENV unset)', r.status, forged ? `forged token accepted by Admin route: HTTP ${m.status}` : 'no token issued (endpoint gone)');
 
   r = await call('GET', '/api/orders', tech);
   record('GET /api/orders as authenticated user', r.status, r.status === 200 ? 'feature reachable' : 'feature not reachable');
+
+  // ---- Phase 5 probes (also meaningful against the original code) ----
+  const adminTok = await login('admin@t.io', 'Admin');
+  const forgedNone = `${Buffer.from('{"alg":"none","typ":"JWT"}').toString('base64url')}.${Buffer.from(JSON.stringify({ id: 1, email: 'admin@t.io', role: 'Admin' })).toString('base64url')}.`;
+  r = await call('GET', '/api/items/locations/manifest', forgedNone);
+  record('Token with alg "none" on an Admin route', r.status, r.status === 200 ? 'ACCEPTED' : 'rejected');
+
+  r = await call('POST', '/api/auth/provision-user', adminTok, { email: `weak${Date.now()}@t.io`, password: 'abc123', name: 'W', designation: 'D', role: 'Technician' });
+  record('Provision a user with password "abc123"', r.status, r.status === 201 ? 'weak password ACCEPTED' : 'rejected by password policy');
+
+  const pre = await fetch(`${BASE}/api/auth/login`, { method: 'OPTIONS', headers: { Origin: 'https://evil.example', 'Access-Control-Request-Method': 'POST' } });
+  const acao = pre.headers.get('access-control-allow-origin');
+  record('CORS preflight from https://evil.example', pre.status, acao ? `Access-Control-Allow-Origin: ${acao}` : 'no CORS headers (blocked)');
+
+  const health = await fetch(`${BASE}/health`);
+  record('Security headers on /health', health.status, `x-content-type-options=${health.headers.get('x-content-type-options')}, x-powered-by=${health.headers.get('x-powered-by')}`);
+
+  const codes = [];
+  for (let i = 0; i < 15; i++) codes.push((await call('POST', '/api/auth/login', null, { email: 'victim@t.io', password: `guess-${i}`, role: 'Admin' })).status);
+  record('15 wrong-password logins in a row', codes.join(','), codes.includes(429) ? `rate limited after ${codes.indexOf(429)} attempts` : 'no rate limit, all 15 attempts processed');
 
   console.table(rows);
 })().catch((e) => { console.error(e); process.exit(1); });

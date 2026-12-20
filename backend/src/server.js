@@ -1,5 +1,15 @@
 require('dotenv').config();
 
+const { validateEnv } = require('./config/env');
+
+// Refuse to start with a missing/weak JWT secret or no database config (finding S5).
+try {
+  validateEnv();
+} catch (err) {
+  console.error(err.message);
+  process.exit(1);
+}
+
 const app = require('./app');
 const { pool } = require('./config/db');
 

@@ -58,6 +58,11 @@ export default function AuthScreen() {
       return;
     }
 
+    if (!apiUrl) {
+      setError('Server address is not configured. Set EXPO_PUBLIC_API_URL and restart the app.');
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -202,7 +207,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
     borderWidth: 1.5,
     borderColor: 'rgba(255,255,255,0.25)',
-    shadowColor: '#000',
+    shadowColor: colors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
@@ -235,7 +240,7 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     paddingTop: spacing.xl,
     minHeight: 450,
-    shadowColor: '#000',
+    shadowColor: colors.black,
     shadowOffset: { width: 0, height: -4 },
     shadowOpacity: 0.05,
     shadowRadius: 12,

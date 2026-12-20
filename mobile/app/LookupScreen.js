@@ -28,9 +28,9 @@ export default function LookupScreen() {
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(12)).current;
 
-  const primaryColor = colors?.primary || '#3B82F6';
-  const warningColor = colors?.warning || '#F59E0B';
-  const errorColor = colors?.error || '#EF4444';
+  const primaryColor = colors?.primary || colors.blue500;
+  const warningColor = colors?.warning || colors.amber;
+  const errorColor = colors?.error || colors.red500;
 
   const loadManifestGrid = async () => {
     if (!canManage) return;
@@ -218,22 +218,11 @@ export default function LookupScreen() {
   const getCategoryColor = (category) => {
     switch(category) {
       case 'Tool': return warningColor;
-      case 'Component': return colors?.info || '#3B82F6';
-      case 'Prototype': return colors?.success || '#10B981';
+      case 'Component': return colors?.info || colors.blue500;
+      case 'Prototype': return colors?.success || colors.emerald;
       default: return primaryColor;
     }
   };
-const [isSearching, setIsSearching] = useState(false);
-
-const handleSearch = async () => {
-  setIsSearching(true);
-  try {
-    const results = await api.searchInventory(query);
-    setSearchResults(results);
-  } finally {
-    setIsSearching(false);
-  }
-};
  return (
     <Screen>
       <ScrollView 
@@ -269,7 +258,7 @@ const handleSearch = async () => {
                   {manifest.map(node => (
                     <View key={node.id} style={styles.tableRow}>
                       <Text style={[styles.cell, { flex: 1, fontWeight: '600' }]} numberOfLines={1}>{node.name}</Text>
-                      <Text style={[styles.cell, { flex: 0.7, color: colors?.textMuted || '#6B7280' }]} numberOfLines={1}>{node.type}</Text>
+                      <Text style={[styles.cell, { flex: 0.7, color: colors?.textMuted || colors.gray500 }]} numberOfLines={1}>{node.type}</Text>
                       <Text style={[styles.cell, { flex: 1.5, fontFamily: 'monospace', color: primaryColor, fontSize: 11 }]} numberOfLines={1}>
                         {node.unique_locator_id}
                       </Text>
@@ -286,11 +275,11 @@ const handleSearch = async () => {
             {error && <StatusBanner type="error" message={error} style={styles.errorBanner} />}
             
             <View style={styles.searchInputContainer}>
-              <Ionicons name="search-outline" size={20} color={colors?.textMuted || '#6B7280'} style={styles.searchIcon} />
+              <Ionicons name="search-outline" size={20} color={colors?.textMuted || colors.gray500} style={styles.searchIcon} />
               <TextInput
                 style={styles.searchInput}
                 placeholder="Search name, ID, or Serial..."
-                placeholderTextColor={colors?.textMuted || '#6B7280'}
+                placeholderTextColor={colors?.textMuted || colors.gray500}
                 value={searchQuery}
                 onChangeText={setSearchQuery}
                 onSubmitEditing={handleInventorySearch}
@@ -300,7 +289,7 @@ const handleSearch = async () => {
               />
               {searchQuery.length > 0 && (
                 <TouchableOpacity onPress={() => setSearchQuery('')} style={styles.clearIcon} hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
-                  <Ionicons name="close-circle" size={18} color={colors?.textMuted || '#6B7280'} />
+                  <Ionicons name="close-circle" size={18} color={colors?.textMuted || colors.gray500} />
                 </TouchableOpacity>
               )}
             </View>
@@ -311,18 +300,18 @@ const handleSearch = async () => {
               stretch={true}
               borderRadius={12} // Clean modern corner radius to match your cards
               raiseLevel={3} // Exact same physical press dynamics
-              backgroundColor="#0F172A" // Deep premium slate charcoal body
-              backgroundActive="#1E293B" 
-              backgroundDarker="#020617" // Smooth tonal shadow line
+              backgroundColor={colors.text} // Deep premium slate charcoal body
+              backgroundActive={colors.slate800} 
+              backgroundDarker={colors.slate950} // Smooth tonal shadow line
               springRelease={true}
-              activityColor="#FFFFFF"
+              activityColor={colors.white}
               progress={loading}
               onPress={async () => {
                 if (loading) return; 
                 await handleInventorySearch();
               }}
               style={{
-                shadowColor: '#0F172A',
+                shadowColor: colors.text,
                 shadowOffset: { width: 0, height: 4 },
                 shadowOpacity: 0.1,
                 shadowRadius: 6,
@@ -330,11 +319,11 @@ const handleSearch = async () => {
               }}
             >
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                {!loading && <Ionicons name="search-outline" size={15} color="#FFFFFF" />}
+                {!loading && <Ionicons name="search-outline" size={15} color={colors.white} />}
                 <Text style={{
                   fontSize: 14,
                   fontWeight: '600', 
-                  color: '#FFFFFF',
+                  color: colors.white,
                   letterSpacing: 0.1
                 }}>
                   {loading ? "Searching..." : "Search Inventory"}
@@ -380,9 +369,9 @@ const handleSearch = async () => {
                         <Ionicons name={getCategoryIcon(itemCategory)} size={13} color={categoryColor} />
                         <Text style={[styles.categoryText, { color: categoryColor }]}>{itemCategory}</Text>
                       </View>
-                      <View style={[styles.stockBadge, { backgroundColor: isAvailable ? '#10B98112' : errorColor + '12' }]}>
-                        <Ionicons name={isAvailable ? "checkmark-circle" : "close-circle"} size={12} color={isAvailable ? '#10B981' : errorColor} />
-                        <Text style={[styles.stockText, { color: isAvailable ? '#10B981' : errorColor }]}>
+                      <View style={[styles.stockBadge, { backgroundColor: isAvailable ? `${colors.emerald}12` : errorColor + '12' }]}>
+                        <Ionicons name={isAvailable ? "checkmark-circle" : "close-circle"} size={12} color={isAvailable ? colors.emerald : errorColor} />
+                        <Text style={[styles.stockText, { color: isAvailable ? colors.emerald : errorColor }]}>
                           {isAvailable ? 'Available' : 'Depleted'}
                         </Text>
                       </View>
@@ -398,13 +387,13 @@ const handleSearch = async () => {
                       
                       <View style={styles.readoutRow}>
                         <Text style={styles.readoutLabel}>Stock Registry</Text>
-                        <Text style={[styles.readoutVal, { fontWeight: '700', color: isAvailable ? '#10B981' : errorColor }]}>
+                        <Text style={[styles.readoutVal, { fontWeight: '700', color: isAvailable ? colors.emerald : errorColor }]}>
                           {availableUnits} units
                         </Text>
                       </View>
 
                       {(item.unique_locator_id || item.location_id || item.location || item.location_name) && (
-                        <View style={[styles.readoutRow, { marginTop: 4, paddingTop: 4, borderTopWidth: 1, borderTopColor: '#E5E7EB30' }]}>
+                        <View style={[styles.readoutRow, { marginTop: 4, paddingTop: 4, borderTopWidth: 1, borderTopColor: `${colors.borderLight}30` }]}>
                           <Text style={styles.readoutLabel}>Location ID</Text>
                           <Text style={styles.locationText}>
                             {item.unique_locator_id || 
@@ -433,7 +422,7 @@ const handleSearch = async () => {
                             step={1}
                             value={currentGliderQty}
                             minimumTrackTintColor={isTool ? warningColor : primaryColor}
-                            maximumTrackTintColor={colors?.border || '#E5E7EB'}
+                            maximumTrackTintColor={colors?.border || colors.borderLight}
                             thumbTintColor={isTool ? warningColor : primaryColor}
                             onValueChange={(val) => handleSliderValueChange(item.id, val)}
                           />
@@ -461,17 +450,17 @@ const handleSearch = async () => {
                           stretch={true} 
                           borderRadius={12} 
                           raiseLevel={3} 
-                          activityColor="#FFFFFF"
+                          activityColor={colors.white}
                           
                           // 🌟 CHIC TECH PALETTE (Minimalist Charcoal & Deep Indigo)
                           backgroundColor={!isAvailable 
                             ? '#27272A' 
-                            : (isTool ? '#3B82F6' : '#0F172A')} // Vibrant Tech Blue for Tools / Deep Slate for Assets
-                          backgroundActive={isTool ? '#2563EB' : '#1E293B'}
-                          backgroundDarker={isTool ? '#1D4ED8' : '#020617'} 
+                            : (isTool ? colors.blue500 : colors.text)} // Vibrant Tech Blue for Tools / Deep Slate for Assets
+                          backgroundActive={isTool ? colors.manager : colors.slate800}
+                          backgroundDarker={isTool ? '#1D4ED8' : colors.slate950} 
                           backgroundDisabled="#1C1C1E"
                           style={{
-                            shadowColor: !isAvailable ? '#000' : (isTool ? '#3B82F6' : '#0F172A'),
+                            shadowColor: !isAvailable ? colors.black : (isTool ? colors.blue500 : colors.text),
                             shadowOffset: { width: 0, height: 4 },
                             shadowOpacity: isAvailable ? 0.1 : 0,
                             shadowRadius: 6,
@@ -483,13 +472,13 @@ const handleSearch = async () => {
                               <Ionicons 
                                 name={isTool ? "build-outline" : "cube-outline"} 
                                 size={15} 
-                                color="#FFFFFF" 
+                                color={colors.white} 
                               />
                             )}
                             <Text style={{
                               fontSize: 14,
                               fontWeight: '600',
-                              color: !isAvailable ? '#52525B' : '#FFFFFF',
+                              color: !isAvailable ? '#52525B' : colors.white,
                               letterSpacing: 0.1,
                             }}>
                               {isItemCurrentlyProcessing 
@@ -507,9 +496,9 @@ const handleSearch = async () => {
                           width={44}
                           borderRadius={12}
                           raiseLevel={3}
-                          backgroundColor="#0F172A" // Blends beautifully with dark layouts
-                          backgroundActive="#1E293B" 
-                          backgroundDarker="#020617" 
+                          backgroundColor={colors.text} // Blends beautifully with dark layouts
+                          backgroundActive={colors.slate800} 
+                          backgroundDarker={colors.slate950} 
                           onPress={async () => {
                             await handlePurgeItem(item);
                           }}
@@ -528,7 +517,7 @@ const handleSearch = async () => {
                           <Ionicons 
                             name="trash-outline" 
                             size={16} 
-                            color="#ffffff" // Soft rose tint that doesn't scream 1990s red
+                            color={colors.white} // Soft rose tint that doesn't scream 1990s red
                             style={{ textAlign: 'center', alignSelf: 'center' }} 
                           />
                         </AwesomeButton>
@@ -555,7 +544,7 @@ const handleSearch = async () => {
           {hasSearched && !loading && searchResults.length === 0 && (
             <View style={styles.emptyContainer}>
               <View style={styles.emptyIconRing}>
-                <Ionicons name="alert-circle-outline" size={32} color={colors?.textMuted || '#6B7280'} />
+                <Ionicons name="alert-circle-outline" size={32} color={colors?.textMuted || colors.gray500} />
               </View>
               <Text style={styles.emptyTitle}>Zero Matches Located</Text>
               <Text style={styles.emptySubtitle}>
@@ -580,7 +569,7 @@ const styles = StyleSheet.create({
     padding: spacing?.sm || 12,
   },
   searchContainerCard: { 
-    backgroundColor: colors?.surface || '#FFFFFF',
+    backgroundColor: colors?.surface || colors.white,
     padding: spacing?.md || 16,
     marginBottom: spacing?.md || 16,
   },
@@ -590,10 +579,10 @@ const styles = StyleSheet.create({
   searchInputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors?.surfaceAlt || '#F9FAFB',
+    backgroundColor: colors?.surfaceAlt || colors.gray50,
     borderRadius: radii?.md || 8,
     borderWidth: 1,
-    borderColor: colors?.border || '#E5E7EB',
+    borderColor: colors?.border || colors.borderLight,
     paddingHorizontal: spacing?.sm || 12,
     marginBottom: spacing?.sm || 12,
     height: 46,
@@ -604,7 +593,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 14,
-    color: colors?.text || '#1F2937',
+    color: colors?.text || colors.gray800,
   },
   clearIcon: {
     padding: spacing?.xs || 4,
@@ -619,51 +608,51 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: colors?.surfaceAlt || '#F9FAFB',
+    backgroundColor: colors?.surfaceAlt || colors.gray50,
     height: 44,
     borderRadius: radii?.md || 8,
     borderWidth: 1,
-    borderColor: colors?.border || '#E5E7EB',
+    borderColor: colors?.border || colors.borderLight,
   },
   manifestToggleActive: {
-    backgroundColor: '#3B82F608',
-    borderColor: colors?.primary || '#3B82F6',
+    backgroundColor: `${colors.blue500}08`,
+    borderColor: colors?.primary || colors.blue500,
   },
   manifestToggleText: {
     fontSize: 13,
     fontWeight: '600',
-    color: colors?.primary || '#3B82F6',
+    color: colors?.primary || colors.blue500,
   },
   table: { 
     marginTop: spacing?.sm || 12, 
     borderWidth: 1, 
-    borderColor: colors?.border || '#E5E7EB', 
+    borderColor: colors?.border || colors.borderLight, 
     borderRadius: radii?.md || 8, 
     overflow: 'hidden' 
   },
   tableHeader: { 
     flexDirection: 'row', 
-    backgroundColor: colors?.surfaceAlt || '#F9FAFB', 
+    backgroundColor: colors?.surfaceAlt || colors.gray50, 
     padding: spacing?.sm || 10, 
     borderBottomWidth: 1, 
-    borderBottomColor: colors?.border || '#E5E7EB' 
+    borderBottomColor: colors?.border || colors.borderLight 
   },
   headerCell: { 
     fontSize: 10, 
     fontWeight: '700', 
-    color: colors?.textSecondary || '#4B5563', 
+    color: colors?.textSecondary || colors.gray600, 
   },
   tableRow: { 
     flexDirection: 'row', 
     padding: spacing?.sm || 10, 
-    backgroundColor: colors?.surface || '#FFFFFF', 
+    backgroundColor: colors?.surface || colors.white, 
     borderBottomWidth: 1, 
-    borderBottomColor: colors?.border || '#E5E7EB', 
+    borderBottomColor: colors?.border || colors.borderLight, 
     alignItems: 'center' 
   },
   cell: { 
     fontSize: 12, 
-    color: colors?.text || '#1F2937' 
+    color: colors?.text || colors.gray800 
   },
   resultsSection: {
     marginTop: spacing?.xs || 4,
@@ -677,22 +666,22 @@ const styles = StyleSheet.create({
   resultsTitle: {
     fontSize: 12,
     fontWeight: '700',
-    color: colors?.textSecondary || '#4B5563',
+    color: colors?.textSecondary || colors.gray600,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
   resultsClear: {
     fontSize: 12,
-    color: colors?.primary || '#3B82F6',
+    color: colors?.primary || colors.blue500,
     fontWeight: '600',
   },
   resultItemCard: {
-    backgroundColor: colors?.surface || '#FFFFFF',
+    backgroundColor: colors?.surface || colors.white,
     borderRadius: radii?.lg || 12,
     padding: spacing?.md || 16,
     marginBottom: spacing?.sm || 12,
     borderWidth: 1,
-    borderColor: colors?.border || '#E5E7EB',
+    borderColor: colors?.border || colors.borderLight,
   },
   cardHeader: {
     flexDirection: 'row',
@@ -727,17 +716,17 @@ const styles = StyleSheet.create({
   itemName: {
     fontSize: 16,
     fontWeight: '700',
-    color: colors?.text || '#1F2937',
+    color: colors?.text || colors.gray800,
     marginBottom: spacing?.sm || 10,
   },
   detailsBox: { 
-    backgroundColor: colors?.surfaceAlt || '#F9FAFB', 
+    backgroundColor: colors?.surfaceAlt || colors.gray50, 
     borderRadius: radii?.md || 8, 
     padding: spacing?.sm || 10, 
     gap: 6,
     marginBottom: spacing?.sm || 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB70',
+    borderColor: `${colors.borderLight}70`,
   },
   readoutRow: { 
     flexDirection: 'row', 
@@ -746,29 +735,29 @@ const styles = StyleSheet.create({
   },
   readoutLabel: { 
     fontSize: 12, 
-    color: colors?.textMuted || '#6B7280' 
+    color: colors?.textMuted || colors.gray500 
   },
   readoutVal: { 
     fontSize: 12, 
-    color: colors?.text || '#1F2937' 
+    color: colors?.text || colors.gray800 
   },
   partNumberText: { 
     fontSize: 12, 
-    color: colors?.primary || '#3B82F6', 
+    color: colors?.primary || colors.blue500, 
     fontFamily: 'monospace', 
     fontWeight: '600' 
   },
   locationText: {
     fontSize: 12,
-    color: colors?.textSecondary || '#4B5563',
+    color: colors?.textSecondary || colors.gray600,
     fontWeight: '500',
   },
   gliderWorkspace: { 
     padding: spacing?.sm || 10, 
-    backgroundColor: colors?.surfaceAlt || '#F9FAFB', 
+    backgroundColor: colors?.surfaceAlt || colors.gray50, 
     borderRadius: radii?.md || 8, 
     borderWidth: 1, 
-    borderColor: colors?.border || '#E5E7EB',
+    borderColor: colors?.border || colors.borderLight,
     marginBottom: spacing?.sm || 12,
   },
   gliderHeaderRow: { 
@@ -780,7 +769,7 @@ const styles = StyleSheet.create({
   gliderLabel: { 
     fontSize: 12, 
     fontWeight: '600', 
-    color: colors?.textSecondary || '#4B5563' 
+    color: colors?.textSecondary || colors.gray600 
   },
   quantityIndicatorBadge: { 
     paddingHorizontal: 8, 
@@ -788,7 +777,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   quantityIndicatorText: { 
-    color: '#fff', 
+    color: colors.white, 
     fontSize: 11, 
     fontWeight: '700' 
   },
@@ -809,7 +798,7 @@ const styles = StyleSheet.create({
     marginTop: spacing?.xs || 6, 
     paddingTop: spacing?.sm || 12, 
     borderTopWidth: 1, 
-    borderTopColor: colors?.border || '#E5E7EB' 
+    borderTopColor: colors?.border || colors.borderLight 
   },
   actionBtn: { 
     flex: 1, 
@@ -821,26 +810,26 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   actionBtnDisabledContainer: {
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.background,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
   },
   actionBtnDisabled: {
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.background,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
   },
   actionBtnText: { 
-    color: '#fff', 
+    color: colors.white, 
     fontSize: 13, 
     fontWeight: '600' 
   },
   actionBtnTextDisabled: {
-    color: '#94A3B8',
+    color: colors.textMuted,
     fontWeight: '500',
   },
   purgeBtn: { 
-    backgroundColor: colors?.error || '#EF4444', 
+    backgroundColor: colors?.error || colors.red500, 
     width: 40, 
     height: 40, 
     borderRadius: radii?.md || 8, 
@@ -857,21 +846,21 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: colors?.surfaceAlt || '#F9FAFB',
+    backgroundColor: colors?.surfaceAlt || colors.gray50,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: colors?.border || '#E5E7EB',
+    borderColor: colors?.border || colors.borderLight,
     marginBottom: spacing?.xs || 6,
   },
   emptyTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors?.textSecondary || '#4B5563',
+    color: colors?.textSecondary || colors.gray600,
   },
   emptySubtitle: {
     fontSize: 13,
-    color: colors?.textMuted || '#6B7280',
+    color: colors?.textMuted || colors.gray500,
     textAlign: 'center',
     paddingHorizontal: spacing?.lg || 24,
   },

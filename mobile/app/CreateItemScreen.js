@@ -261,8 +261,8 @@ export default function CreateItemScreen() {
   // Get category color based on category type
   const getCategoryColor = (category) => {
     switch(category) {
-      case 'Component': return '#10B981'; // Green
-      case 'Prototype': return '#3B82F6'; // Blue
+      case 'Component': return colors.emerald; // Green
+      case 'Prototype': return colors.blue500; // Blue
       case 'Tool': return '#f5740b'; // Yellow/Orange
       default: return colors.primary;
     }
@@ -304,7 +304,7 @@ export default function CreateItemScreen() {
                     onPress={() => { setSelectedCab(c); setSelectedShelf(null); setSelectedBin(null); }}
                     activeOpacity={0.7}
                   >
-                    <Ionicons name={getLocationIcon(c.type)} size={14} color={selectedCab?.id === c.id ? '#fff' : colors.primary} />
+                    <Ionicons name={getLocationIcon(c.type)} size={14} color={selectedCab?.id === c.id ? colors.white : colors.primary} />
                     <Text style={selectedCab?.id === c.id ? styles.activeText : styles.text}>{c.name}</Text>
                   </TouchableOpacity>
                 ))}
@@ -332,7 +332,7 @@ export default function CreateItemScreen() {
                       onPress={() => { setSelectedShelf(s); setSelectedBin(null); }}
                       activeOpacity={0.7}
                     >
-                      <Ionicons name={getLocationIcon(s.type)} size={14} color={selectedShelf?.id === s.id ? '#fff' : colors.primary} />
+                      <Ionicons name={getLocationIcon(s.type)} size={14} color={selectedShelf?.id === s.id ? colors.white : colors.primary} />
                       <Text style={selectedShelf?.id === s.id ? styles.activeText : styles.text}>{s.name}</Text>
                     </TouchableOpacity>
                   ))}
@@ -360,7 +360,7 @@ export default function CreateItemScreen() {
                       onPress={() => setSelectedBin(b)}
                       activeOpacity={0.7}
                     >
-                      <Ionicons name={getLocationIcon(b.type)} size={14} color={selectedBin?.id === b.id ? '#fff' : colors.primary} />
+                      <Ionicons name={getLocationIcon(b.type)} size={14} color={selectedBin?.id === b.id ? colors.white : colors.primary} />
                       <Text style={selectedBin?.id === b.id ? styles.activeText : styles.text}>{b.name}</Text>
                     </TouchableOpacity>
                   ))}
@@ -407,12 +407,12 @@ export default function CreateItemScreen() {
                     <Ionicons 
                       name={iconName} 
                       size={16} 
-                      color={isActive ? '#FFFFFF' : categoryColor} 
+                      color={isActive ? colors.white : categoryColor} 
                     />
                     <Text style={[
                       styles.categoryText,
                       isActive && styles.activeCategoryText,
-                      isActive && { color: '#FFFFFF' }
+                      isActive && { color: colors.white }
                     ]}>
                       {cat}
                     </Text>
@@ -478,7 +478,7 @@ export default function CreateItemScreen() {
                 <Text style={styles.modalBtnCancelText}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.modalBtn, styles.modalBtnCreate]} onPress={handleCreateNode}>
-                <Ionicons name="checkmark" size={18} color="#fff" />
+                <Ionicons name="checkmark" size={18} color={colors.white} />
                 <Text style={styles.modalBtnCreateText}>Create {activeType}</Text>
               </TouchableOpacity>
             </View>
@@ -547,7 +547,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface, 
     borderWidth: 1, 
     borderColor: colors.border,
-    shadowColor: '#000',
+    shadowColor: colors.black,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.02,
     shadowRadius: 2,
@@ -565,7 +565,7 @@ const styles = StyleSheet.create({
     fontWeight: '500' 
   },
   activeText: { 
-    color: '#fff', 
+    color: colors.white, 
     fontSize: 13, 
     fontWeight: '600' 
   },
@@ -637,7 +637,7 @@ const styles = StyleSheet.create({
   activeCategoryText: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#FFFFFF',
+    color: colors.white,
   },
   modalOverlay: { 
     flex: 1, 
@@ -649,7 +649,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface, 
     borderRadius: radii.xl, 
     padding: spacing.lg,
-    shadowColor: '#000',
+    shadowColor: colors.black,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.2,
     shadowRadius: 16,
@@ -709,7 +709,7 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
   },
   modalBtnCreateText: {
-    color: '#fff',
+    color: colors.white,
     fontWeight: '700',
   },
 });

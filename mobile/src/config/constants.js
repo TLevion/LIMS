@@ -1,7 +1,15 @@
+import Constants from 'expo-constants';
+
 export const STORAGE_KEYS = {
   API_URL: '@lims/api_url',
+  /** Legacy plaintext token location (AsyncStorage). Only read to delete it; the token now lives in SecureStore. */
   TOKEN: '@lims/token',
   USER: '@lims/user',
+};
+
+/** SecureStore keys may only contain letters, digits, '.', '-' and '_'. */
+export const SECURE_KEYS = {
+  TOKEN: 'lims.token',
 };
 
 export const ROLES = ['Admin', 'Manager', 'Technician'];
@@ -31,5 +39,12 @@ export const ROLE_META = {
   },
 };
 
-// config/constants.js
-export const DEFAULT_API_URL = 'https://kgupl-154-192-66-26.run.pinggy-free.link';
+/**
+ * Backend address, taken from build-time configuration (finding S9: a public tunnel URL used to be hard-coded here).
+ * Set EXPO_PUBLIC_API_URL in mobile/.env (see .env.example) or expo.extra.apiUrl in app.json.
+ * Empty means "not configured"; the login screen then explains what to do.
+ */
+export const DEFAULT_API_URL = String(
+  process.env.EXPO_PUBLIC_API_URL || Constants.expoConfig?.extra?.apiUrl || '',
+).trim().replace(/\/$/, '');
+

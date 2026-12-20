@@ -3,13 +3,27 @@ import { Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createApiClient, registerExpiryHandler } from '../services/api'; 
 import { DEFAULT_API_URL, STORAGE_KEYS } from '../config/constants';
+import { getToken, saveToken, deleteToken } from '../services/tokenStorage';
 
 const AuthContext = createContext(null);
 
+// The token goes to the platform keystore (finding S7); only the non-secret profile stays in AsyncStorage.
 async function persistSession(token, user) {
-  await AsyncStorage.multiSet([
-    [STORAGE_KEYS.TOKEN, token],
-    [STORAGE_KEYS.USER, JSON.stringify(user)],
+  await saveToken(token);
+  await AsyncStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(user));
+}
+
+// One place that wipes the stored session (this list used to be copy-pasted in two handlers).
+// STORAGE_KEYS.TOKEN and the bare 'token'/'user' keys are legacy plaintext locations from older builds.
+async function clearStoredSession(cartKey) {
+  await deleteToken();
+  await AsyncStorage.multiRemove([
+    STORAGE_KEYS.TOKEN,
+    STORAGE_KEYS.USER,
+    'token',
+    'user',
+    'warehouse_custody_lock_cart',
+    cartKey,
   ]);
 }
 
@@ -57,15 +71,7 @@ const handleGlobalApiError = useCallback(async () => {
     setCartState([]); 
     
     try {
-      // 🛡️ Bulletproof clear of every possible key combo
-      await AsyncStorage.multiRemove([
-        STORAGE_KEYS.TOKEN, 
-        STORAGE_KEYS.USER,
-        'token',
-        'user',
-        'warehouse_custody_lock_cart',
-        fallbackKey
-      ]);
+      await clearStoredSession(fallbackKey);
       
       Alert.alert(
         "Session Expired", 
@@ -81,15 +87,14 @@ const handleGlobalApiError = useCallback(async () => {
 
     async function hydrate() {
   try {
-    const [storedUrl, storedToken, storedUser] = await Promise.all([
-      AsyncStorage.getItem(STORAGE_KEYS.API_URL),
-      AsyncStorage.getItem(STORAGE_KEYS.TOKEN),
+    const [storedToken, storedUser] = await Promise.all([
+      getToken(),
       AsyncStorage.getItem(STORAGE_KEYS.USER),
     ]);
 
-    // 🛠️ COMMENT OUT OR REMOVE THIS LINE TEMPORARILY TO CLEAR CACHE:
-    // if (storedUrl) setApiUrlState(storedUrl); 
-    
+    // Old builds kept the token in plaintext AsyncStorage; delete it. Those users sign in once more.
+    await AsyncStorage.removeItem(STORAGE_KEYS.TOKEN);
+
     if (storedToken) setToken(storedToken);
     
     if (storedUser) {
@@ -139,15 +144,6 @@ const handleGlobalApiError = useCallback(async () => {
     [apiUrl, applyAuthResult],
   );
 
-  const signup = useCallback(
-    async (email, password, role) => {
-      const client = createApiClient(apiUrl, null);
-      const result = await client.signup(email, password, role);
-      return applyAuthResult(result);
-    },
-    [apiUrl, applyAuthResult],
-  );
-
 const logout = useCallback(async () => {
     const fallbackKey = computeCartKey(userRef.current);
     setToken(null);
@@ -155,14 +151,7 @@ const logout = useCallback(async () => {
     setCartState([]); 
     
     try {
-      await AsyncStorage.multiRemove([
-        STORAGE_KEYS.TOKEN, 
-        STORAGE_KEYS.USER,
-        'token',
-        'user',
-        'warehouse_custody_lock_cart',
-        fallbackKey
-      ]);
+      await clearStoredSession(fallbackKey);
     } catch (err) {
       console.error('Error during standard logout routine:', err);
     }
@@ -181,10 +170,9 @@ const logout = useCallback(async () => {
       setCart,    
       setApiUrl,
       login,
-      signup,
       logout,
     }),
-    [apiUrl, token, user, isReady, api, cart, setCart, setApiUrl, login, signup, logout],
+    [apiUrl, token, user, isReady, api, cart, setCart, setApiUrl, login, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

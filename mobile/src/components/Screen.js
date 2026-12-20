@@ -43,7 +43,7 @@ export default function Screen({ children, scroll = true, padded = true }) {
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: colors.background || '#F9FAFB',
+    backgroundColor: colors.background || colors.gray50,
   },
   flex: {
     flex: 1,

@@ -27,7 +27,8 @@ maybe('LIMS API (refactored)', () => {
 
   before(async () => {
     process.env.DATABASE_URL = DB_URL;
-    process.env.JWT_SECRET = 'test-secret';
+    process.env.JWT_SECRET = 'integration-test-secret-0123456789abcdef-XYZ';
+    process.env.LOGIN_RATE_MAX = '1000'; // the rate limiter is covered in security.test.js
     process.env.NODE_ENV = 'test';
     ({ pool } = require('../src/config/db'));
     // Start from the schema reconstructed from the ORIGINAL code, then upgrade it with
@@ -74,7 +75,7 @@ maybe('LIMS API (refactored)', () => {
       assert.equal((await call('GET', '/api/items/custody', { token: 'garbage' })).status, 401);
     });
     test('only Admin can provision users', async () => {
-      const payload = { email: 'new@t.io', password: 'secret1', name: 'N', designation: 'D', role: 'Technician' };
+      const payload = { email: 'new@t.io', password: 'Str0ngPass!word', name: 'N', designation: 'D', role: 'Technician' };
       assert.equal((await call('POST', '/api/auth/provision-user', { token: tokens.Manager, body: payload })).status, 403);
       assert.equal((await call('POST', '/api/auth/provision-user', { token: tokens.Admin, body: payload })).status, 201);
       assert.equal((await call('POST', '/api/auth/provision-user', { token: tokens.Admin, body: payload })).status, 409);

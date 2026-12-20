@@ -101,7 +101,7 @@ export default function HomeScreen() {
       title: 'Order History',
       subtitle: 'Log incoming supply shipments and upload documentation.',
       icon: 'receipt-outline',
-      color: '#10B981', // Emerald green theme for logistics and supply pipelines
+      color: colors.emerald, // Emerald green theme for logistics and supply pipelines
       route: '/OrderHistoryScreen', // Points directly to your expo-router view file target
       show: true,
     },
@@ -205,7 +205,7 @@ export default function HomeScreen() {
                 onPress={() => router.push('/AddPersonScreen')}
                 activeOpacity={0.8}
               >
-                <Ionicons name="person-add-outline" size={18} color="#fff" />
+                <Ionicons name="person-add-outline" size={18} color={colors.white} />
                 <Text style={styles.addPersonBtnText}>Add Person</Text>
               </TouchableOpacity>
             )}
@@ -306,9 +306,9 @@ export default function HomeScreen() {
 // Helper functions
 function getRoleColor(role) {
   switch(role) {
-    case 'Admin': return '#7C3AED';
-    case 'Manager': return '#F59E0B';
-    case 'Technician': return '#10B981';
+    case 'Admin': return colors.admin;
+    case 'Manager': return colors.amber;
+    case 'Technician': return colors.emerald;
     default: return colors.primary;
   }
 }
@@ -325,7 +325,7 @@ function getRoleIcon(role) {
 const styles = StyleSheet.create({
   container: { 
     flex: 1, 
-    backgroundColor: '#F8FAFC' 
+    backgroundColor: colors.slate50 
   },
   scrollContent: { 
     flexGrow: 1,
@@ -339,17 +339,17 @@ const styles = StyleSheet.create({
   welcomeCard: {
     width: '100%',
     maxWidth: 420,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.white,
     borderRadius: radii.xl,
     padding: spacing.lg,
     marginBottom: spacing.lg,
-    shadowColor: '#000',
+    shadowColor: colors.black,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.06,
     shadowRadius: 12,
     elevation: 4,
     borderWidth: 1,
-    borderColor: '#E8ECF0',
+    borderColor: colors.borderSoft,
   },
   welcomeHeader: {
     flexDirection: 'row',
@@ -388,7 +388,7 @@ const styles = StyleSheet.create({
   welcomeName: {
     fontSize: 22,
     fontWeight: '800',
-    color: '#0A0A0A',
+    color: colors.nearBlack,
     marginBottom: 4,
   },
   roleBadge: {
@@ -413,11 +413,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#E8ECF0',
+    borderColor: colors.borderSoft,
     flexShrink: 0,
   },
   addPersonBtn: {
-    backgroundColor: '#7C3AED',
+    backgroundColor: colors.admin,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -426,14 +426,14 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     borderRadius: radii.lg,
     marginTop: spacing.md,
-    shadowColor: '#7C3AED',
+    shadowColor: colors.admin,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.2,
     shadowRadius: 8,
     elevation: 3,
   },
   addPersonBtnText: {
-    color: '#fff',
+    color: colors.white,
     fontSize: 13,
     fontWeight: '700',
     letterSpacing: 0.3,
@@ -468,14 +468,14 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   menuCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.white,
     borderRadius: radii.lg,
     padding: spacing.md,
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E8ECF0',
-    shadowColor: '#000',
+    borderColor: colors.borderSoft,
+    shadowColor: colors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
     shadowRadius: 4,
@@ -497,7 +497,7 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#0A0A0A',
+    color: colors.nearBlack,
     marginBottom: 2,
   },
   cardSubtitle: {

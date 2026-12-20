@@ -1,13 +1,13 @@
 const express = require('express');
-const { login, adminProvisionNewUser, devLogin } = require('../controllers/authController');
+const { login, adminProvisionNewUser } = require('../controllers/authController');
 const { protect } = require('../middleware/auth');
 const { authorize } = require('../middleware/rbac');
 const { ROLES } = require('../constants');
 
-const router = express.Router();
+module.exports = function buildAuthRouter({ loginLimiter } = {}) {
+  const router = express.Router();
+  router.post('/login', loginLimiter || ((_req, _res, next) => next()), login);
+  router.post('/provision-user', protect, authorize(ROLES.ADMIN), adminProvisionNewUser);
+  return router;
+};
 
-router.post('/login', login);
-router.post('/provision-user', protect, authorize(ROLES.ADMIN), adminProvisionNewUser);
-router.post('/dev-login', devLogin);
-
-module.exports = router;

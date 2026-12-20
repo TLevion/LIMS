@@ -19,7 +19,7 @@ export default function OrderHistoryScreen() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const primaryColor = colors?.primary || '#3B82F6';
+  const primaryColor = colors?.primary || colors.blue500;
 
   const fetchHistoryLedger = async () => {
     setLoading(true);
@@ -112,7 +112,7 @@ export default function OrderHistoryScreen() {
             placeholder="Project Destination Name (e.g., LIMS Refit)"
             value={projectName}
             onChangeText={setProjectName}
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor={colors.gray400}
           />
 
           <TextInput
@@ -120,7 +120,7 @@ export default function OrderHistoryScreen() {
             placeholder="Recipient / Allocation Unit (Ordered For)"
             value={orderedFor}
             onChangeText={setOrderedFor}
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor={colors.gray400}
           />
 
           <TextInput
@@ -128,7 +128,7 @@ export default function OrderHistoryScreen() {
             placeholder="Source Hub Origin (e.g., China, College Road)"
             value={originSource}
             onChangeText={setOriginSource}
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor={colors.gray400}
           />
 
           {/* Attachment Preview Matrix */}
@@ -143,7 +143,7 @@ export default function OrderHistoryScreen() {
             <View style={styles.previewContainer}>
               <Image source={{ uri: imageUri }} style={styles.attachedPreviewImage} />
               <TouchableOpacity style={styles.removeImageBadge} onPress={() => setImageUri(null)}>
-                <Ionicons name="close-circle" size={20} color={colors?.error || '#EF4444'} />
+                <Ionicons name="close-circle" size={20} color={colors?.error || colors.red500} />
               </TouchableOpacity>
             </View>
           )}
@@ -154,7 +154,7 @@ export default function OrderHistoryScreen() {
             disabled={submitting}
           >
             {submitting ? (
-              <ActivityIndicator color="#FFF" size="small" />
+              <ActivityIndicator color={colors.white} size="small" />
             ) : (
               <Text style={styles.submitBtnText}>Archive Order Node</Text>
             )}
@@ -178,13 +178,13 @@ export default function OrderHistoryScreen() {
 
               <View style={styles.dataMetricsGrid}>
                 <View style={styles.metricRow}>
-                  <Ionicons name="person-outline" size={14} color="#6B7280" />
+                  <Ionicons name="person-outline" size={14} color={colors.gray500} />
                   <Text style={styles.metricLabel}>Ordered For:</Text>
                   <Text style={styles.metricValue}>{item.ordered_for}</Text>
                 </View>
 
                 <View style={styles.metricRow}>
-                  <Ionicons name="location-outline" size={14} color="#6B7280" />
+                  <Ionicons name="location-outline" size={14} color={colors.gray500} />
                   <Text style={styles.metricLabel}>Origin Node:</Text>
                   <Text style={styles.metricValue}>{item.origin_source}</Text>
                 </View>
@@ -212,24 +212,24 @@ const styles = StyleSheet.create({
   formCard: {
     padding: spacing?.md || 16,
     marginBottom: spacing?.lg || 20,
-    backgroundColor: '#FFF',
+    backgroundColor: colors.white,
   },
   sectionTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#1F2937',
+    color: colors.gray800,
     marginBottom: 12,
   },
   inputField: {
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.borderLight,
     borderRadius: radii?.md || 8,
     paddingHorizontal: 12,
     height: 44,
     fontSize: 14,
-    color: '#1F2937',
+    color: colors.gray800,
     marginBottom: 12,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: colors.gray50,
   },
   imagePickerBtn: {
     flexDirection: 'row',
@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
     gap: 6,
     height: 44,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.borderLight,
     borderStyle: 'dashed',
     borderRadius: radii?.md || 8,
     marginBottom: 12,
@@ -262,11 +262,11 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 6,
     right: 6,
-    backgroundColor: '#FFF',
+    backgroundColor: colors.white,
     borderRadius: 10,
   },
   submitButton: {
-    backgroundColor: '#3B82F6',
+    backgroundColor: colors.blue500,
     height: 44,
     borderRadius: radii?.md || 8,
     alignItems: 'center',
@@ -276,24 +276,24 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   submitBtnText: {
-    color: '#FFF',
+    color: colors.white,
     fontWeight: '700',
     fontSize: 14,
   },
   listHeaderTitle: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#4B5563',
+    color: colors.gray600,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
     marginBottom: 10,
   },
   historyCard: {
-    backgroundColor: '#FFF',
+    backgroundColor: colors.white,
     borderRadius: radii?.lg || 12,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.borderLight,
     marginBottom: 10,
   },
   historyHeader: {
@@ -301,18 +301,18 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: colors.gray100,
     paddingBottom: 6,
     marginBottom: 8,
   },
   projectTextTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#1F2937',
+    color: colors.gray800,
   },
   dateStampText: {
     fontSize: 11,
-    color: '#9CA3AF',
+    color: colors.gray400,
   },
   dataMetricsGrid: {
     gap: 6,
@@ -324,23 +324,23 @@ const styles = StyleSheet.create({
   },
   metricLabel: {
     fontSize: 12,
-    color: '#6B7280',
+    color: colors.gray500,
     width: 80,
   },
   metricValue: {
     fontSize: 12,
-    color: '#1F2937',
+    color: colors.gray800,
     fontWeight: '500',
   },
   outputDocContainer: {
     marginTop: 10,
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: '#F3F4F6',
+    borderTopColor: colors.gray100,
   },
   docLabelText: {
     fontSize: 11,
-    color: '#6B7280',
+    color: colors.gray500,
     marginBottom: 6,
   },
   finalRecordImage: {

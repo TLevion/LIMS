@@ -232,7 +232,7 @@ export default function DashboardScreen() {
               ]}
             >
               <View style={styles.alertHeaderRow}>
-                <Ionicons name="alert-circle" size={20} color="#BE123C" />
+                <Ionicons name="alert-circle" size={20} color={colors.rose700} />
                 <Text style={styles.alertTitle}>Low Stock Alerts</Text>
               </View>
               <View style={styles.alertGrid}>
@@ -279,7 +279,7 @@ export default function DashboardScreen() {
                         cx={centerPoint}
                         cy={centerPoint}
                         r={radiusOuter}
-                        stroke="#F1F5F9"
+                        stroke={colors.background}
                         strokeWidth={strokeWidth}
                         fill="transparent"
                       />
@@ -288,7 +288,7 @@ export default function DashboardScreen() {
                         cx={centerPoint}
                         cy={centerPoint}
                         r={radiusOuter}
-                        stroke="#6366f1"
+                        stroke={colors.indigo}
                         strokeWidth={strokeWidth}
                         fill="transparent"
                         strokeDasharray={`${circumferenceOuter} ${circumferenceOuter}`}
@@ -301,7 +301,7 @@ export default function DashboardScreen() {
                         cx={centerPoint}
                         cy={centerPoint}
                         r={radiusInner}
-                        stroke="#F1F5F9"
+                        stroke={colors.background}
                         strokeWidth={strokeWidth}
                         fill="transparent"
                       />
@@ -310,7 +310,7 @@ export default function DashboardScreen() {
                         cx={centerPoint}
                         cy={centerPoint}
                         r={radiusInner}
-                        stroke="#f59e0b"
+                        stroke={colors.amber}
                         strokeWidth={strokeWidth}
                         fill="transparent"
                         strokeDasharray={`${circumferenceInner} ${circumferenceInner}`}
@@ -328,11 +328,11 @@ export default function DashboardScreen() {
                   {/* Synchronized Vibrant Legend */}
                   <View style={styles.chartLegend}>
                     <View style={styles.legendItem}>
-                      <View style={[styles.legendDot, { backgroundColor: '#6366f1' }]} />
+                      <View style={[styles.legendDot, { backgroundColor: colors.indigo }]} />
                       <Text style={styles.legendText}>In Stock ({displayInStock})</Text>
                     </View>
                     <View style={styles.legendItem}>
-                      <View style={[styles.legendDot, { backgroundColor: '#f59e0b' }]} />
+                      <View style={[styles.legendDot, { backgroundColor: colors.amber }]} />
                       <Text style={styles.legendText}>Low Stock ({displayLowStock})</Text>
                     </View>
                   </View>
@@ -351,7 +351,7 @@ export default function DashboardScreen() {
               >
                 <View style={styles.custodyHeader}>
                   <View style={styles.custodyHeaderLeft}>
-                    <Ionicons name="briefcase" size={20} color="#6366F1" />
+                    <Ionicons name="briefcase" size={20} color={colors.indigo} />
                     <Text style={styles.cardTitle}>Items in Custody</Text>
                   </View>
                 </View>
@@ -378,7 +378,7 @@ export default function DashboardScreen() {
             {/* Right Column - Recent Activity Feed */}
             <View style={styles.activityCard}>
               <View style={styles.activityHeader}>
-                <Ionicons name="analytics-outline" size={20} color="#10B981" />
+                <Ionicons name="analytics-outline" size={20} color={colors.emerald} />
                 <Text style={styles.cardTitle}>Recent Activity</Text>
               </View>
               
@@ -400,17 +400,17 @@ export default function DashboardScreen() {
                             styles.activityDot,
                             { 
                               backgroundColor: item.movement_type === 'CHECK_OUT' || item.movement_type === 'CUSTODY_TAKE' || item.movement_type === 'CONSUME'
-                                ? '#EEF2FF' 
-                                : '#D1FAE5',
+                                ? colors.indigo50 
+                                : colors.successBg,
                               borderColor: item.movement_type === 'CHECK_OUT' || item.movement_type === 'CUSTODY_TAKE' || item.movement_type === 'CONSUME'
-                                ? '#6366F1' 
-                                : '#10B981'
+                                ? colors.indigo 
+                                : colors.emerald
                             }
                           ]}>
                             <Ionicons 
                               name={item.movement_type === 'CHECK_OUT' || item.movement_type === 'CUSTODY_TAKE' || item.movement_type === 'CONSUME' ? 'arrow-down' : 'arrow-up'} 
                               size={12} 
-                              color={item.movement_type === 'CHECK_OUT' || item.movement_type === 'CUSTODY_TAKE' || item.movement_type === 'CONSUME' ? '#6366F1' : '#10B981'} 
+                              color={item.movement_type === 'CHECK_OUT' || item.movement_type === 'CUSTODY_TAKE' || item.movement_type === 'CONSUME' ? colors.indigo : colors.emerald} 
                             />
                           </View>
                         </View>
@@ -447,13 +447,13 @@ export default function DashboardScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8FAFC' },
+  container: { flex: 1, backgroundColor: colors.slate50 },
   scrollView: { flex: 1 },
   scrollContent: { paddingBottom: (spacing?.xl || 24) + 20 },
   content: { flex: 1, paddingHorizontal: spacing?.md || 16 },
   centerContainer: { justifyContent: 'center', alignItems: 'center', flex: 1 },
   loadingContainer: { alignItems: 'center', gap: spacing?.md || 16 },
-  loadingText: { fontSize: 14, color: colors?.textMuted || '#6B7280', marginTop: spacing?.sm || 8 },
+  loadingText: { fontSize: 14, color: colors?.textMuted || colors.gray500, marginTop: spacing?.sm || 8 },
   // 🌟 Clean Centered Alignment for Title Header Section
   headerSection: { 
     marginTop: spacing?.sm || 12, 
@@ -461,73 +461,73 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  headerTitle: { fontSize: 24, fontWeight: '800', color: '#0F172A', textAlign: 'center' },
-  headerSubtitle: { fontSize: 14, color: '#64748B', marginTop: 4, textAlign: 'center' },
+  headerTitle: { fontSize: 24, fontWeight: '800', color: colors.text, textAlign: 'center' },
+  headerSubtitle: { fontSize: 14, color: colors.textSecondary, marginTop: 4, textAlign: 'center' },
   errorBanner: { 
     flexDirection: 'row', 
     alignItems: 'center', 
-    backgroundColor: (colors?.error || '#EF4444') + '10', 
+    backgroundColor: (colors?.error || colors.red500) + '10', 
     borderWidth: 1,
-    borderColor: (colors?.error || '#EF4444') + '30',
+    borderColor: (colors?.error || colors.red500) + '30',
     padding: spacing?.md || 16, 
     borderRadius: radii?.lg || 12, 
     marginBottom: spacing?.md || 16,
     gap: spacing?.sm || 8 
   },
-  errorText: { color: colors?.error || '#EF4444', fontWeight: '600', fontSize: 13, flex: 1 },
+  errorText: { color: colors?.error || colors.red500, fontWeight: '600', fontSize: 13, flex: 1 },
   alertContainer: {
-    backgroundColor: '#FFF1F2',
+    backgroundColor: colors.rose50,
     borderWidth: 1,
-    borderColor: '#FECDD3',
+    borderColor: colors.rose200,
     borderRadius: radii?.xl || 16,
     padding: spacing?.md || 16,
     marginBottom: spacing?.md || 16,
-    shadowColor: '#000',
+    shadowColor: colors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
     shadowRadius: 4,
     elevation: 1,
   },
   alertHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: spacing?.sm || 8, marginBottom: spacing?.sm || 8 },
-  alertTitle: { fontSize: 16, fontWeight: '700', color: '#BE123C' },
+  alertTitle: { fontSize: 16, fontWeight: '700', color: colors.rose700 },
   alertGrid: { gap: spacing?.sm || 8 },
   alertItem: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.white,
     borderRadius: radii?.lg || 12,
     padding: spacing?.sm || 8,
     borderWidth: 1,
-    borderColor: '#FECDD3',
-    shadowColor: '#000',
+    borderColor: colors.rose200,
+    shadowColor: colors.black,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.02,
     shadowRadius: 2,
     elevation: 1,
   },
   alertItemLeft: { flex: 1 },
-  alertItemName: { fontSize: 14, fontWeight: '600', color: '#0F172A' },
-  alertItemPart: { fontSize: 11, color: '#64748B', marginTop: 1 },
+  alertItemName: { fontSize: 14, fontWeight: '600', color: colors.text },
+  alertItemPart: { fontSize: 11, color: colors.textSecondary, marginTop: 1 },
   alertBadge: { paddingHorizontal: spacing?.sm || 8, paddingVertical: 4, borderRadius: radii?.full || 999 },
   alertBadgeWarning: { backgroundColor: '#FEF3C7' },
-  alertBadgeDanger: { backgroundColor: '#FEE2E2' },
+  alertBadgeDanger: { backgroundColor: colors.errorBg },
   alertBadgeText: { fontSize: 11, fontWeight: '700', color: '#92400E' },
   mainGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing?.md || 16 },
   leftColumn: { flex: 1, minWidth: width > 600 ? '48%' : '100%', gap: spacing?.md || 16 },
   chartCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.white,
     borderRadius: radii?.xl || 16,
     padding: spacing?.lg || 20,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    shadowColor: '#000',
+    borderColor: colors.border,
+    shadowColor: colors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
     shadowRadius: 4,
     elevation: 2,
   },
-  cardTitle: { fontSize: 16, fontWeight: '700', color: '#0F172A', marginBottom: 12 },
+  cardTitle: { fontSize: 16, fontWeight: '700', color: colors.text, marginBottom: 12 },
   chartContainer: { alignItems: 'center', paddingVertical: spacing?.md || 16 },
   
   svgWrapper: {
@@ -546,21 +546,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     zIndex: 5,
   },
-  svgCenterTotalNumber: { fontSize: 28, fontWeight: '800', color: '#0F172A' },
-  svgCenterTotalLabel: { fontSize: 11, color: '#64748B', fontWeight: '600', marginTop: 2 },
+  svgCenterTotalNumber: { fontSize: 28, fontWeight: '800', color: colors.text },
+  svgCenterTotalLabel: { fontSize: 11, color: colors.textSecondary, fontWeight: '600', marginTop: 2 },
 
   chartLegend: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: spacing?.md || 16, marginTop: spacing?.xl || 24 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   legendDot: { width: 12, height: 12, borderRadius: 6 },
-  legendText: { fontSize: 12, color: '#475569', fontWeight: '500' },
+  legendText: { fontSize: 12, color: colors.slate600, fontWeight: '500' },
   
   custodyCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.white,
     borderRadius: radii?.xl || 16,
     padding: spacing?.lg || 20,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    shadowColor: '#000',
+    borderColor: colors.border,
+    shadowColor: colors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
     shadowRadius: 4,
@@ -569,21 +569,21 @@ const styles = StyleSheet.create({
   custodyHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing?.md || 16 },
   custodyHeaderLeft: { flexDirection: 'row', alignItems: 'center', gap: spacing?.sm || 8 },
   custodyList: { gap: spacing?.sm || 8 },
-  custodyItem: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: spacing?.sm || 8, borderBottomWidth: 1, borderBottomColor: '#F1F5F9' },
+  custodyItem: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: spacing?.sm || 8, borderBottomWidth: 1, borderBottomColor: colors.background },
   custodyItemLeft: { flex: 1 },
-  custodyItemName: { fontSize: 14, fontWeight: '600', color: '#0F172A' },
-  custodyItemUser: { fontSize: 12, color: '#64748B', marginTop: 2 },
-  custodyItemBadge: { backgroundColor: '#EEF2FF', paddingHorizontal: spacing?.sm || 8, paddingVertical: 4, borderRadius: radii?.md || 8 },
-  custodyItemBadgeText: { fontSize: 12, fontWeight: '700', color: '#6366F1' },
+  custodyItemName: { fontSize: 14, fontWeight: '600', color: colors.text },
+  custodyItemUser: { fontSize: 12, color: colors.textSecondary, marginTop: 2 },
+  custodyItemBadge: { backgroundColor: colors.indigo50, paddingHorizontal: spacing?.sm || 8, paddingVertical: 4, borderRadius: radii?.md || 8 },
+  custodyItemBadgeText: { fontSize: 12, fontWeight: '700', color: colors.indigo },
   activityCard: {
     flex: 1,
     minWidth: width > 600 ? '48%' : '100%',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.white,
     borderRadius: radii?.xl || 16,
     padding: spacing?.lg || 20,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    shadowColor: '#000',
+    borderColor: colors.border,
+    shadowColor: colors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
     shadowRadius: 4,
@@ -593,13 +593,13 @@ const styles = StyleSheet.create({
   activityHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing?.sm || 8, marginBottom: spacing?.sm || 8 },
   activityScrollView: { flex: 1 },
   activityListContent: { paddingBottom: spacing?.sm || 8 },
-  activityItem: { flexDirection: 'row', paddingVertical: spacing?.sm || 8, borderBottomWidth: 1, borderBottomColor: '#F1F5F9' },
+  activityItem: { flexDirection: 'row', paddingVertical: spacing?.sm || 8, borderBottomWidth: 1, borderBottomColor: colors.background },
   activityTimeline: { alignItems: 'center', marginRight: spacing?.md || 16, position: 'relative' },
-  activityLine: { position: 'absolute', top: 20, bottom: -12, width: 1, backgroundColor: '#E2E8F0' },
+  activityLine: { position: 'absolute', top: 20, bottom: -12, width: 1, backgroundColor: colors.border },
   activityDot: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   activityContent: { flex: 1 },
-  activityText: { fontSize: 14, color: '#0F172A', lineHeight: 20 },
-  activityItemNameHighlight: { fontWeight: '700', color: '#1E293B' },
+  activityText: { fontSize: 14, color: colors.text, lineHeight: 20 },
+  activityItemNameHighlight: { fontWeight: '700', color: colors.slate800 },
   activityMetaRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -609,16 +609,16 @@ const styles = StyleSheet.create({
   activityEmailTag: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#475569',
+    color: colors.slate600,
   },
   activityDotDivider: {
     fontSize: 11,
-    color: '#94A3B8',
+    color: colors.textMuted,
   },
   activityTime: { 
     fontSize: 11, 
-    color: '#94A3B8',
+    color: colors.textMuted,
   },
   noDataContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  noDataText: { fontSize: 14, color: '#94A3B8', textAlign: 'center', paddingVertical: spacing?.lg || 20 },
+  noDataText: { fontSize: 14, color: colors.textMuted, textAlign: 'center', paddingVertical: spacing?.lg || 20 },
 });

@@ -1,4 +1,4 @@
--- LIMS full target schema (snapshot after migration 005).
+-- LIMS full target schema (snapshot after migration 006).
 --
 -- For a FRESH database you can load this file directly, or run `npm run migrate`
 -- (equivalent: test/migrations.test.js proves both produce the same structure).
@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS users (
   role          VARCHAR(20)  NOT NULL CHECK (role IN ('Admin', 'Manager', 'Technician')),
   name          VARCHAR(255),
   designation   VARCHAR(255),
+  is_active     BOOLEAN      NOT NULL DEFAULT TRUE,
   created_at    TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
 

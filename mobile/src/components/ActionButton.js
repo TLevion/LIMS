@@ -7,6 +7,7 @@ import {
   Easing,
   View
 } from 'react-native';
+import { colors } from '../theme';
 
 export const ActionButton = ({
   title,
@@ -83,13 +84,13 @@ const styles = StyleSheet.create({
     marginVertical: 8,
     flexDirection: 'row',
   },
-  btnPrimary: { backgroundColor: '#1F2937' }, // Custom dark aesthetic
-  btnDanger: { backgroundColor: '#EF4444' },
-  btnArchive: { backgroundColor: '#4B5563' },
-  btnSuccess: { backgroundColor: '#10B981' },
+  btnPrimary: { backgroundColor: colors.gray800 }, // Custom dark aesthetic
+  btnDanger: { backgroundColor: colors.red500 },
+  btnArchive: { backgroundColor: colors.gray600 },
+  btnSuccess: { backgroundColor: colors.emerald },
   disabledContainer: { opacity: 0.85 },
   buttonText: {
-    color: '#FFFFFF',
+    color: colors.white,
     fontSize: 16,
     fontWeight: '600',
     letterSpacing: 0.5,
@@ -105,8 +106,8 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     borderWidth: 2,
     borderColor: 'transparent',
-    borderTopColor: '#F3F4F6', // Glowing edge
-    borderRightColor: '#F3F4F6',
+    borderTopColor: colors.gray100, // Glowing edge
+    borderRightColor: colors.gray100,
     marginRight: 10,
   },
   spinnerGradientSegment: {

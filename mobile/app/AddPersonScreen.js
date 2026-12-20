@@ -76,9 +76,9 @@ export default function AddPersonScreen() {
 
   const getRoleColor = (roleName) => {
     switch(roleName) {
-      case 'Admin': return colors.admin || '#7C3AED';
-      case 'Manager': return colors.warning || '#F59E0B';
-      case 'Technician': return colors.success || '#10B981';
+      case 'Admin': return colors.admin || colors.admin;
+      case 'Manager': return colors.warning || colors.amber;
+      case 'Technician': return colors.success || colors.emerald;
       default: return colors.primary;
     }
   };
@@ -206,7 +206,7 @@ export default function AddPersonScreen() {
                           <Ionicons 
                             name={getRoleIcon(r)} 
                             size={14} 
-                            color={isActive ? '#fff' : colors.textSecondary} 
+                            color={isActive ? colors.white : colors.textSecondary} 
                           />
                           <Text style={[styles.roleTabText, isActive && styles.activeRoleTabText]}>
                             {r}
@@ -258,13 +258,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 10,
-    shadowColor: '#000',
+    shadowColor: colors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
     shadowRadius: 4,
     elevation: 2,
     borderWidth: 1,
-    borderColor: '#E8ECF0',
+    borderColor: colors.borderSoft,
   },
   headerSection: {
     alignItems: 'center',
@@ -301,7 +301,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.lg,
     borderRadius: radii.xl,
-    shadowColor: '#000',
+    shadowColor: colors.black,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.06,
     shadowRadius: 12,
@@ -372,7 +372,7 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
   },
   activeRoleTabText: {
-    color: '#FFFFFF',
+    color: colors.white,
   },
   buttonWrapper: {
     width: '100%',

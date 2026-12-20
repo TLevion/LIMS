@@ -44,7 +44,7 @@ maybe('migrations (Phase 4)', () => {
 
   test('fresh install: migrations build the full target schema on an empty database', async () => {
     const ran = await migrate(pool);
-    assert.equal(ran.length, 5);
+    assert.equal(ran.length, 6);
     const { rows } = await pool.query('SELECT version FROM schema_migrations ORDER BY version');
     assert.deepEqual(rows.map((r) => r.version), LATEST());
     const tables = (await pool.query("SELECT table_name FROM information_schema.tables WHERE table_schema='public'")).rows.map((r) => r.table_name);
@@ -61,7 +61,7 @@ maybe('migrations (Phase 4)', () => {
     assert.ok((await status(pool)).every((m) => m.applied && !m.changed));
   });
 
-  test('every SQL file is idempotent on its own (run all five twice in order)', async () => {
+  test('every SQL file is idempotent on its own (run all six twice in order)', async () => {
     const files = fs.readdirSync(MIGRATIONS_DIR).filter((f) => f.endsWith('.sql')).sort();
     for (let pass = 0; pass < 2; pass++) {
       for (const f of files) await pool.query(fs.readFileSync(path.join(MIGRATIONS_DIR, f), 'utf8'));

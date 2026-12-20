@@ -10,7 +10,6 @@ function notFoundHandler(_req, res) {
  * Central error handler. Maps AppError and well-known PostgreSQL errors to
  * HTTP responses and logs only genuinely unexpected failures.
  */
-// eslint-disable-next-line no-unused-vars
 function errorHandler(err, _req, res, _next) {
   if (err instanceof AppError) {
     return res.status(err.status).json({ error: err.message, ...err.extra });

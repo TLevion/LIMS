@@ -1,26 +1,36 @@
-const jwt = require('jsonwebtoken');
+const { pool } = require('../config/db');
 const AppError = require('../utils/AppError');
+const asyncHandler = require('../utils/asyncHandler');
+const { verifyToken } = require('../utils/token');
 
-/** Verifies the Bearer JWT and attaches `req.user`. */
-function protect(req, _res, next) {
+/**
+ * Verifies the Bearer JWT, then re-reads the user so that a deactivated, deleted or
+ * re-assigned account takes effect immediately (finding S5). The role used for RBAC is
+ * the one in the database, never the one inside the token.
+ */
+const protect = asyncHandler(async (req, _res, next) => {
   const authHeader = req.headers.authorization;
-
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return next(AppError.unauthorized('Authentication required. Provide a Bearer token.'));
+    throw AppError.unauthorized('Authentication required. Provide a Bearer token.');
   }
 
-  let token = authHeader.slice(7).trim();
-  // Some older mobile builds stored the token JSON-encoded, i.e. wrapped in quotes.
-  if (token.startsWith('"') && token.endsWith('"')) token = token.slice(1, -1);
-
+  let claims;
   try {
-    const { id, email, role } = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = { id, email, role };
-    return next();
+    claims = verifyToken(authHeader.slice(7).trim());
   } catch (err) {
-    if (err.name === 'TokenExpiredError') return next(AppError.unauthorized('Token has expired.'));
-    return next(AppError.unauthorized('Invalid or malformed token.'));
+    if (err.name === 'TokenExpiredError') throw AppError.unauthorized('Token has expired.');
+    throw AppError.unauthorized('Invalid or malformed token.');
   }
-}
+
+  const { rows } = await pool.query(
+    'SELECT id, email, role, is_active FROM users WHERE id = $1',
+    [claims.id],
+  );
+  const user = rows[0];
+  if (!user || !user.is_active) throw AppError.unauthorized('Invalid or malformed token.');
+
+  req.user = { id: user.id, email: user.email, role: user.role };
+  return next();
+});
 
 module.exports = { protect };
