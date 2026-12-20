@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import Screen from '../src/components/Screen';
 import { Card, StatusBanner } from '../src/components/ui';
 import { useAuth } from '../src/context/AuthContext';
+import { canManageInventory } from '../src/config/constants';
 import { colors, spacing, radii } from '../src/theme';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -74,7 +75,7 @@ export default function HomeScreen() {
     ).start();
   }, []);
 
-  const isAdmin = user?.role === 'Admin' || user?.role === 'Manager';
+  const canManage = canManageInventory(user);
   const displayName = user?.name || user?.email?.split('@')[0] || 'Operator';
   const shortApiUrl = apiUrl?.replace('http://', '').replace('https://', '') || 'unknown-host';
 
@@ -110,7 +111,7 @@ export default function HomeScreen() {
       icon: 'add-circle-outline',
       color: '#4CAF50',
       route: '/CreateItemScreen',
-      show: isAdmin, 
+      show: canManage, 
     },
     {
       title: 'Metrics & Analytics',
@@ -118,7 +119,7 @@ export default function HomeScreen() {
       icon: 'bar-chart-outline',
       color: '#9C27B0',
       route: '/DashboardScreen',
-      show: isAdmin,
+      show: canManage,
     },
   ];
 

@@ -171,6 +171,16 @@ export function createApiClient(baseUrl, token) {
       request('/api/items/custody', {
         method: 'GET'
       }),
+
+    // ==========================================
+    // 🧾 ORDER HISTORY LEDGER
+    // ==========================================
+    getOrders: () => request('/api/orders'),
+    createOrder: (payload) =>
+      request('/api/orders', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
   };
 }
 

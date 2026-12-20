@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import Screen from '../src/components/Screen';
 import { Card, Field, PageHeader, PrimaryButton, StatusBanner } from '../src/components/ui';
 import { useAuth } from '../src/context/AuthContext';
+import { canManageInventory } from '../src/config/constants';
 import { colors, radii, spacing } from '../src/theme';
 import { ActionButton } from '../src/components/ActionButton';
 export default function CreateItemScreen() {
@@ -21,7 +22,7 @@ export default function CreateItemScreen() {
   
   const [status, setStatus] = useState({ type: null, message: null });
   const [isSubmitting, setIsSubmitting] = useState(false); 
-  const isAdmin = user?.role === 'Admin' || user?.role === 'Manager';
+  const canManage = canManageInventory(user);
 
   // Animation values
   const fadeAnim = React.useRef(new Animated.Value(0)).current;
@@ -307,7 +308,7 @@ export default function CreateItemScreen() {
                     <Text style={selectedCab?.id === c.id ? styles.activeText : styles.text}>{c.name}</Text>
                   </TouchableOpacity>
                 ))}
-                {isAdmin && (
+                {canManage && (
                   <TouchableOpacity style={[styles.chip, styles.dashBtn]} onPress={() => { setActiveType('Cabinet'); setModalVisible(true); }}>
                     <Ionicons name="add" size={16} color={colors.primary} />
                     <Text style={styles.dashText}>Cabinet</Text>
@@ -335,7 +336,7 @@ export default function CreateItemScreen() {
                       <Text style={selectedShelf?.id === s.id ? styles.activeText : styles.text}>{s.name}</Text>
                     </TouchableOpacity>
                   ))}
-                  {isAdmin && (
+                  {canManage && (
                     <TouchableOpacity style={[styles.chip, styles.dashBtn]} onPress={() => { setActiveType('Shelf'); setModalVisible(true); }}>
                       <Ionicons name="add" size={16} color={colors.primary} />
                       <Text style={styles.dashText}>Shelf</Text>
@@ -363,7 +364,7 @@ export default function CreateItemScreen() {
                       <Text style={selectedBin?.id === b.id ? styles.activeText : styles.text}>{b.name}</Text>
                     </TouchableOpacity>
                   ))}
-                  {isAdmin && (
+                  {canManage && (
                     <TouchableOpacity style={[styles.chip, styles.dashBtn]} onPress={() => { setActiveType('Bin'); setModalVisible(true); }}>
                       <Ionicons name="add" size={16} color={colors.primary} />
                       <Text style={styles.dashText}>Bin</Text>

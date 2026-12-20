@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import Screen from '../src/components/Screen';
 import { Card, PrimaryButton } from '../src/components/ui';
 import { useAuth } from '../src/context/AuthContext';
+import { ROLES } from '../src/config/constants';
 import { colors, spacing, radii } from '../src/theme';
 import { ActionButton } from '../src/components/ActionButton';
 export default function AddPersonScreen() {
@@ -19,7 +20,6 @@ export default function AddPersonScreen() {
   const [designation, setDesignation] = useState('');
   const [role, setRole] = useState('Technician');
 
-  const rolesArray = ['Admin', 'Manager', 'Technician'];
   
   // Animation values
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -189,7 +189,7 @@ export default function AddPersonScreen() {
                     <Text style={styles.fieldLabel}>System Clearance Authority Role</Text>
                   </View>
                   <View style={styles.roleGroupRow}>
-                    {rolesArray.map((r) => {
+                    {ROLES.map((r) => {
                       const isActive = role === r;
                       const roleColor = getRoleColor(r);
                       return (

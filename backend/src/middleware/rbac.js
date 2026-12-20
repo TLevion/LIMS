@@ -1,31 +1,21 @@
-const ALLOWED_ROLES = new Set(['Admin', 'Manager', 'Technician']);
+const { ALL_ROLES } = require('../constants');
+const AppError = require('../utils/AppError');
 
 /**
  * Role-Based Access Control middleware factory.
- * @param {...string} permittedRoles - One or more roles allowed to access the route.
+ * @param {...string} permittedRoles - Roles allowed to access the route.
  */
 function authorize(...permittedRoles) {
   const allowed = new Set(permittedRoles);
 
-  return (req, res, next) => {
-    if (!req.user) {
-      return res.status(401).json({ error: 'Authentication required.' });
-    }
+  return (req, _res, next) => {
+    if (!req.user) return next(AppError.unauthorized('Authentication required.'));
 
     const { role } = req.user;
-
-    if (!ALLOWED_ROLES.has(role)) {
-      return res.status(403).json({ error: 'User role is not recognized.' });
-    }
-
+    if (!ALL_ROLES.includes(role)) return next(AppError.forbidden('User role is not recognized.'));
     if (!allowed.has(role)) {
-      return res.status(403).json({
-        error: 'Insufficient permissions.',
-        required: [...allowed],
-        current: role,
-      });
+      return next(AppError.forbidden('Insufficient permissions.', { required: [...allowed], current: role }));
     }
-
     return next();
   };
 }

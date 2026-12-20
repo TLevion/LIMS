@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import Screen from '../src/components/Screen';
 import { Card, PageHeader, StatusBanner } from '../src/components/ui';
 import { useAuth } from '../src/context/AuthContext';
+import { canManageInventory } from '../src/config/constants';
 import { colors, radii, spacing } from '../src/theme';
 import { ActionButton } from '../src/components/ActionButton';
 import AwesomeButton from '@rcaferati/react-native-awesome-button';
@@ -22,7 +23,7 @@ export default function LookupScreen() {
   
   const [selectedQuantities, setSelectedQuantities] = useState({});
 
-  const isAdmin = user?.role === 'Admin' || user?.role === 'Manager';
+  const canManage = canManageInventory(user);
   
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(12)).current;
@@ -32,7 +33,7 @@ export default function LookupScreen() {
   const errorColor = colors?.error || '#EF4444';
 
   const loadManifestGrid = async () => {
-    if (!isAdmin) return;
+    if (!canManage) return;
     try {
       const res = await api.getLocationsManifest();
       if (res && res.manifest) {
@@ -244,7 +245,7 @@ const handleSearch = async () => {
           
           <PageHeader title="Inventory Search" />
 
-          {isAdmin && (
+          {canManage && (
             <Card style={styles.manifestCard}>
               <TouchableOpacity 
                 style={[styles.manifestToggle, showManifest && styles.manifestToggleActive]} 
@@ -500,7 +501,7 @@ const handleSearch = async () => {
                       </View>
 
                       {/* 🌟 STEALTH OBSIDIAN TRASH BUTTON */}
-                      {isAdmin && (
+                      {canManage && (
                         <AwesomeButton
                           height={44}
                           width={44}

@@ -5,6 +5,10 @@ export const STORAGE_KEYS = {
 };
 
 export const ROLES = ['Admin', 'Manager', 'Technician'];
+export const MANAGEMENT_ROLES = ['Admin', 'Manager'];
+
+/** True for roles allowed to create/delete inventory and locations (single definition, was repeated in 3 screens). */
+export const canManageInventory = (user) => MANAGEMENT_ROLES.includes(user?.role);
 
 export const ROLE_META = {
   Admin: {

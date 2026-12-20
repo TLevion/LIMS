@@ -1,33 +1,26 @@
 const jwt = require('jsonwebtoken');
+const AppError = require('../utils/AppError');
 
-function protect(req, res, next) { // 🌟 Renamed from 'authenticate' to match your router imports
+/** Verifies the Bearer JWT and attaches `req.user`. */
+function protect(req, _res, next) {
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return res.status(401).json({ error: 'Authentication required. Provide a Bearer token.' });
+    return next(AppError.unauthorized('Authentication required. Provide a Bearer token.'));
   }
 
   let token = authHeader.slice(7).trim();
-
-  if (token.startsWith('"') && token.endsWith('"')) {
-    token = token.slice(1, -1);
-  }
+  // Some older mobile builds stored the token JSON-encoded, i.e. wrapped in quotes.
+  if (token.startsWith('"') && token.endsWith('"')) token = token.slice(1, -1);
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = {
-      id: decoded.id,
-      email: decoded.email,
-      role: decoded.role,
-    };
+    const { id, email, role } = jwt.verify(token, process.env.JWT_SECRET);
+    req.user = { id, email, role };
     return next();
   } catch (err) {
-    if (err.name === 'TokenExpiredError') {
-      return res.status(401).json({ error: 'Token has expired.' });
-    }
-    return res.status(401).json({ error: 'Invalid or malformed token.' });
+    if (err.name === 'TokenExpiredError') return next(AppError.unauthorized('Token has expired.'));
+    return next(AppError.unauthorized('Invalid or malformed token.'));
   }
 }
 
-// 🌟 Export it as 'protect' so your route files match perfectly
 module.exports = { protect };

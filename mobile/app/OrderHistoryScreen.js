@@ -24,8 +24,7 @@ export default function OrderHistoryScreen() {
   const fetchHistoryLedger = async () => {
     setLoading(true);
     try {
-      // Direct fallback if your context api engine isn't mapped to the new endpoints yet
-      const res = await api.get('/orders') || { history: [] };
+      const res = (await api.getOrders()) || { history: [] };
       setOrders(res.history || []);
     } catch (err) {
       console.error("Could not load registry:", err);
@@ -80,8 +79,7 @@ export default function OrderHistoryScreen() {
         document_image_url: finalImageUrl
       };
 
-      // Replace with your standard endpoint execution framework
-      await api.post('/orders', payload);
+      await api.createOrder(payload);
       
       Alert.alert("Success ✓", "Order logged into system history repository.");
       

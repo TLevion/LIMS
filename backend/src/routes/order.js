@@ -1,10 +1,13 @@
 const express = require('express');
-const router = express.Router();
-const orderController = require('../controllers/orderController');
-// Add your custom authentication middleware here if the screen requires validation tokens
-const { protect } = require('../middleware/authMiddleware'); 
+const ctrl = require('../controllers/orderController');
+const { protect } = require('../middleware/auth');
+const { authorize } = require('../middleware/rbac');
+const { ALL_ROLES } = require('../constants');
 
-router.post('/', orderController.createOrderEntry);
-router.get('/', orderController.getOrderHistory);
+const router = express.Router();
+router.use(protect, authorize(...ALL_ROLES));
+
+router.post('/', ctrl.createOrderEntry);
+router.get('/', ctrl.getOrderHistory);
 
 module.exports = router;
