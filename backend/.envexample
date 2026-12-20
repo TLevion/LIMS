@@ -1,0 +1,7 @@
+PORT=3000
+NODE_ENV=development
+
+JWT_EXPIRES_IN=8h
+# Secret key for JWT signing
+JWT_SECRET=change_me
+DATABASE_URL=change_me
