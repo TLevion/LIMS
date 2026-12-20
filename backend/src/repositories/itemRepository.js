@@ -2,9 +2,12 @@ const { pool } = require('../config/db');
 
 const LOOKUP_COLUMNS = 'id, name, part_number, quantity, location_id, barcode_sku, min_reorder_level, category';
 
+// Soft-deleted (archived) items are invisible to every query in this file except
+// archive() itself; their stock_movements history stays in the database (finding P4).
+
 async function findByPartNumber(partNumber, db = pool) {
   const { rows } = await db.query(
-    `SELECT ${LOOKUP_COLUMNS} FROM inventory_items WHERE UPPER(part_number) = $1`,
+    `SELECT ${LOOKUP_COLUMNS} FROM inventory_items WHERE UPPER(part_number) = $1 AND deleted_at IS NULL`,
     [partNumber],
   );
   return rows[0] || null;
@@ -12,7 +15,7 @@ async function findByPartNumber(partNumber, db = pool) {
 
 async function findByBarcode(barcode, db = pool) {
   const { rows } = await db.query(
-    `SELECT ${LOOKUP_COLUMNS} FROM inventory_items WHERE barcode_sku = $1`,
+    `SELECT ${LOOKUP_COLUMNS} FROM inventory_items WHERE barcode_sku = $1 AND deleted_at IS NULL`,
     [barcode],
   );
   return rows[0] || null;
@@ -21,7 +24,8 @@ async function findByBarcode(barcode, db = pool) {
 async function findConflicting({ partNumber, barcode }, db = pool) {
   const { rows } = await db.query(
     `SELECT id, name, part_number, quantity, location_id
-     FROM inventory_items WHERE UPPER(part_number) = $1 OR barcode_sku = $2 LIMIT 1`,
+     FROM inventory_items
+     WHERE deleted_at IS NULL AND (UPPER(part_number) = $1 OR barcode_sku = $2) LIMIT 1`,
     [partNumber, barcode],
   );
   return rows[0] || null;
@@ -41,7 +45,7 @@ async function insert(item, db = pool) {
 async function lockById(id, db) {
   const { rows } = await db.query(
     `SELECT id, quantity, min_reorder_level, name, part_number, category
-     FROM inventory_items WHERE id = $1 FOR UPDATE`,
+     FROM inventory_items WHERE id = $1 AND deleted_at IS NULL FOR UPDATE`,
     [id],
   );
   return rows[0] || null;
@@ -52,14 +56,20 @@ async function updateQuantity(id, quantity, db) {
 }
 
 async function existsAtLocation(locationId, db = pool) {
-  const { rows } = await db.query('SELECT 1 FROM inventory_items WHERE location_id = $1 LIMIT 1', [locationId]);
+  const { rows } = await db.query('SELECT 1 FROM inventory_items WHERE location_id = $1 AND deleted_at IS NULL LIMIT 1', [locationId]);
   return rows.length > 0;
 }
 
-/** Permanently removes an item together with its movement history. */
-async function purge(id, db) {
-  await db.query('DELETE FROM stock_movements WHERE item_id = $1', [id]);
-  const { rows } = await db.query('DELETE FROM inventory_items WHERE id = $1 RETURNING *', [id]);
+/**
+ * Soft delete: marks the item archived and keeps its stock_movements history.
+ * Replaces purge(), which deleted the audit rows (finding P4).
+ */
+async function archive(id, db) {
+  const { rows } = await db.query(
+    `UPDATE inventory_items SET deleted_at = NOW(), updated_at = NOW()
+     WHERE id = $1 AND deleted_at IS NULL RETURNING *`,
+    [id],
+  );
   return rows[0] || null;
 }
 
@@ -83,9 +93,10 @@ async function search(pattern, db = pool) {
        ) AS active_holders
      FROM inventory_items i
      LEFT JOIN locations l ON i.location_id = l.id
-     LEFT JOIN item_checkouts c ON i.id = c.item_id
+     LEFT JOIN item_checkouts c ON i.id = c.item_id AND i.category = 'Tool'
      LEFT JOIN users u ON c.user_id = u.id
-     WHERE i.name ILIKE $1 OR i.part_number ILIKE $1 OR l.unique_locator_id ILIKE $1
+     WHERE i.deleted_at IS NULL
+       AND (i.name ILIKE $1 OR i.part_number ILIKE $1 OR l.unique_locator_id ILIKE $1)
      GROUP BY i.id, l.id
      ORDER BY i.name ASC`,
     [pattern],
@@ -95,5 +106,5 @@ async function search(pattern, db = pool) {
 
 module.exports = {
   findByPartNumber, findByBarcode, findConflicting, insert,
-  lockById, updateQuantity, existsAtLocation, purge, search,
+  lockById, updateQuantity, existsAtLocation, archive, search,
 };

@@ -7,6 +7,7 @@ const { test, before, after, describe } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
+const { migrate } = require('../src/db/migrate');
 
 const DB_URL = process.env.TEST_DATABASE_URL;
 const maybe = DB_URL ? describe : describe.skip;
@@ -29,7 +30,11 @@ maybe('LIMS API (refactored)', () => {
     process.env.JWT_SECRET = 'test-secret';
     process.env.NODE_ENV = 'test';
     ({ pool } = require('../src/config/db'));
+    // Start from the schema reconstructed from the ORIGINAL code, then upgrade it with
+    // the Phase 4 migrations, so every API test exercises the migrated schema.
+    await pool.query('DROP SCHEMA public CASCADE; CREATE SCHEMA public;');
     await pool.query(fs.readFileSync(path.join(__dirname, 'fixtures/legacy_schema.sql'), 'utf8'));
+    await migrate(pool);
 
     const bcrypt = require('bcryptjs');
     const hash = await bcrypt.hash('Passw0rd!', 4);
@@ -231,6 +236,78 @@ maybe('LIMS API (refactored)', () => {
         { item_id: partId, quantity_to_take: 2 }, { item_id: partId, quantity_to_take: 3 }] } });
       assert.equal(r.status, 200);
       assert.equal((await call('GET', '/api/items/SCR-1', { token: tokens.Admin })).status, 404);
+    });
+    test('cart: the zero-stock consumable is archived, not deleted; its audit row survives (P4, P5)', async () => {
+      const item = (await pool.query('SELECT deleted_at, quantity FROM inventory_items WHERE id = $1', [partId])).rows[0];
+      assert.ok(item.deleted_at, 'row must still exist with deleted_at set');
+      const mv = (await pool.query('SELECT movement_type, quantity_changed, resulting_quantity, notes FROM stock_movements WHERE item_id = $1', [partId])).rows;
+      assert.equal(mv.length, 1);
+      assert.deepEqual([mv[0].movement_type, Number(mv[0].quantity_changed), Number(mv[0].resulting_quantity), mv[0].notes], ['CHECK_OUT', 5, 0, 'Cart checkout']);
+      const custody = await pool.query('SELECT 1 FROM item_checkouts WHERE item_id = $1', [partId]);
+      assert.equal(custody.rowCount, 0, 'consumables are consumed, not on loan (custody model)');
+    });
+    test('cart: a Tool gets a custody row AND an audit row, and is never archived', async () => {
+      const r = await call('POST', '/api/items/cart/checkout', { token: tokens.Technician, body: { cartItems: [{ item_id: toolId, quantity_to_take: 3 }] } });
+      assert.equal(r.status, 200);
+      const tool = (await pool.query('SELECT quantity, deleted_at FROM inventory_items WHERE id = $1', [toolId])).rows[0];
+      assert.equal(Number(tool.quantity), 0); assert.equal(tool.deleted_at, null);
+      assert.equal((await pool.query("SELECT COUNT(*)::int n FROM item_checkouts WHERE item_id = $1", [toolId])).rows[0].n, 1);
+      assert.equal((await pool.query("SELECT COUNT(*)::int n FROM stock_movements WHERE item_id = $1 AND notes = 'Cart checkout'", [toolId])).rows[0].n, 1);
+      // give it back through the movement endpoint so later tests start clean
+      const held = await call('GET', '/api/items/custody', { token: tokens.Technician });
+      await call('POST', '/api/items/movement', { token: tokens.Technician, body: { item_id: toolId, movement_type: 'CHECK_IN', quantity_changed: 3, checkout_id: held.body.custody[0].checkout_id } });
+    });
+  });
+
+  describe('soft delete and audit trail (Phase 4)', () => {
+    let cabId; let binId; let widgetId; let toolId;
+    before(async () => {
+      cabId = (await call('POST', '/api/items/locations', { token: tokens.Manager, body: { name: 'Cabinet Z', type: 'Cabinet' } })).body.location.id;
+      const shelf = (await call('POST', '/api/items/locations', { token: tokens.Manager, body: { name: 'Shelf 1', type: 'Shelf', parent_id: cabId } })).body.location.id;
+      binId = (await call('POST', '/api/items/locations', { token: tokens.Manager, body: { name: 'Bin 1', type: 'Bin', parent_id: shelf } })).body.location.id;
+      widgetId = (await call('POST', '/api/items', { token: tokens.Manager, body: { name: 'Widget', part_number: 'WID-1', quantity: 20, location_id: binId, barcode_sku: 'WB-1' } })).body.item.id;
+      toolId = (await call('POST', '/api/items', { token: tokens.Manager, body: { name: 'Scope', part_number: 'SCOPE-1', quantity: 2, location_id: binId, category: 'Tool' } })).body.item.id;
+      await call('POST', '/api/items/movement', { token: tokens.Technician, body: { item_id: widgetId, movement_type: 'CHECK_OUT', quantity_changed: 5 } });
+    });
+
+    test('DELETE archives the item; movements stay; response shape unchanged', async () => {
+      const r = await call('DELETE', `/api/items/${widgetId}`, { token: tokens.Manager });
+      assert.equal(r.status, 200); assert.equal(r.body.success, true); assert.match(r.body.message, /Widget/);
+      assert.equal((await pool.query('SELECT COUNT(*)::int n FROM stock_movements WHERE item_id = $1', [widgetId])).rows[0].n, 1);
+      assert.ok((await pool.query('SELECT deleted_at FROM inventory_items WHERE id = $1', [widgetId])).rows[0].deleted_at);
+    });
+    test('archived items vanish from lookup, barcode scan, search, movements and a second delete', async () => {
+      assert.equal((await call('GET', '/api/items/WID-1', { token: tokens.Admin })).status, 404);
+      assert.equal((await call('GET', '/api/items/scan/WB-1', { token: tokens.Admin })).status, 404);
+      assert.equal((await call('GET', '/api/items/search?query=widget', { token: tokens.Admin })).body.results.length, 0);
+      assert.equal((await call('POST', '/api/items/movement', { token: tokens.Admin, body: { item_id: widgetId, movement_type: 'CHECK_IN', quantity_changed: 1 } })).status, 404);
+      assert.equal((await call('DELETE', `/api/items/${widgetId}`, { token: tokens.Manager })).status, 404);
+    });
+    test('dashboard ignores archived items in its counts but still lists their movements', async () => {
+      const r = await call('GET', '/api/items/metrics/dashboard', { token: tokens.Manager });
+      const active = (await pool.query('SELECT COUNT(*)::int n FROM inventory_items WHERE deleted_at IS NULL')).rows[0].n;
+      assert.equal(Number(r.body.summary.total_items), active);
+      assert.ok(r.body.recent_movements.some((m) => m.item_name === 'Widget'));
+    });
+    test('the same part number and barcode can be registered again after archiving', async () => {
+      const r = await call('POST', '/api/items', { token: tokens.Manager, body: { name: 'Widget v2', part_number: 'wid-1', quantity: 7, location_id: binId, barcode_sku: 'WB-1' } });
+      assert.equal(r.status, 201);
+      assert.notEqual(r.body.item.id, widgetId);
+    });
+    test('a Tool in someone\'s custody cannot be archived until it is returned', async () => {
+      await call('POST', '/api/items/movement', { token: tokens.Technician, body: { item_id: toolId, movement_type: 'CHECK_OUT', quantity_changed: 1 } });
+      assert.equal((await call('DELETE', `/api/items/${toolId}`, { token: tokens.Manager })).status, 400);
+      const held = await call('GET', '/api/items/custody', { token: tokens.Technician });
+      await call('POST', '/api/items/movement', { token: tokens.Technician, body: { item_id: toolId, movement_type: 'CHECK_IN', quantity_changed: 1, checkout_id: held.body.custody[0].checkout_id } });
+      assert.equal((await call('DELETE', `/api/items/${toolId}`, { token: tokens.Manager })).status, 200);
+    });
+    test('a location holding only archived items can be removed; history keeps its rows', async () => {
+      await call('DELETE', `/api/items/${(await pool.query("SELECT id FROM inventory_items WHERE part_number='WID-1' AND deleted_at IS NULL")).rows[0].id}`, { token: tokens.Manager });
+      const tree = (await call('GET', '/api/items/locations/tree', { token: tokens.Admin })).body;
+      const shelfId = (tree.locations || tree).find((l) => l.parent_id === cabId).id;
+      assert.equal((await call('DELETE', `/api/items/locations/${binId}`, { token: tokens.Manager })).status, 200);
+      assert.equal((await call('DELETE', `/api/items/locations/${shelfId}`, { token: tokens.Manager })).status, 200);
+      assert.ok((await pool.query('SELECT COUNT(*)::int n FROM stock_movements WHERE item_id = $1', [widgetId])).rows[0].n >= 1);
     });
   });
 

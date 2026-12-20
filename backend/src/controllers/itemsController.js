@@ -10,7 +10,7 @@ const deleteItem = asyncHandler(async (req, res) => {
   const deleted = await itemService.deleteItem(req.params.id);
   res.status(200).json({
     success: true,
-    message: `Asset profile for '${deleted.name}' was permanently uninstalled.`,
+    message: `Asset profile for '${deleted.name}' was removed from active inventory. Its movement history has been kept.`,
   });
 });
 

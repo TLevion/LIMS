@@ -56,19 +56,19 @@ async function createItem(body) {
 }
 
 /**
- * Permanently removes an item and its movement history. Refused while any
- * checkout row exists. (Audit-preserving soft delete arrives with the schema
- * change in Phase 4.)
+ * Soft-deletes (archives) an item. Its stock_movements history is kept (finding P4).
+ * Refused while a Tool is still in someone's custody. Legacy custody rows of
+ * consumables are consumption records, not loans, and do not block archiving.
  */
 async function deleteItem(rawId) {
   const id = toId(rawId, 'id');
   return withTransaction(async (db) => {
-    if (await checkoutRepo.existsForItem(id, db)) {
+    const item = await itemRepo.lockById(id, db);
+    if (!item) throw AppError.notFound('Inventory tracking target not found.');
+    if (item.category === CATEGORIES.TOOL && await checkoutRepo.existsForItem(id, db)) {
       throw AppError.badRequest('Cannot purge this profile. This item is currently checked out by active users.');
     }
-    const deleted = await itemRepo.purge(id, db);
-    if (!deleted) throw AppError.notFound('Inventory tracking target not found.');
-    return deleted;
+    return itemRepo.archive(id, db);
   });
 }
 

@@ -33,7 +33,7 @@ async function findToolsHeldByUser(userId, db = pool) {
             ic.quantity_taken, ic.checked_out_at
      FROM item_checkouts ic
      JOIN inventory_items ii ON ic.item_id = ii.id
-     WHERE ic.user_id = $1 AND ii.category = 'Tool'
+     WHERE ic.user_id = $1 AND ii.category = 'Tool' AND ii.deleted_at IS NULL
      ORDER BY ic.checked_out_at DESC`,
     [userId],
   );

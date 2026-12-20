@@ -5,12 +5,13 @@ const SUMMARY_SQL = `
     COUNT(id) AS total_items,
     COALESCE(SUM(CASE WHEN quantity <= min_reorder_level AND category != 'Tool' THEN 1 ELSE 0 END), 0) AS low_stock_alerts,
     COALESCE(SUM(quantity), 0) AS total_units_in_stock
-  FROM inventory_items`;
+  FROM inventory_items
+  WHERE deleted_at IS NULL`;
 
 const LOW_STOCK_SQL = `
   SELECT id, name, part_number, quantity, min_reorder_level, category
   FROM inventory_items
-  WHERE quantity <= min_reorder_level AND category != 'Tool'
+  WHERE deleted_at IS NULL AND quantity <= min_reorder_level AND category != 'Tool'
   ORDER BY quantity ASC
   LIMIT 10`;
 
@@ -26,6 +27,7 @@ const TOOLS_HELD_SQL = `
   WHERE ii.category = 'Tool' OR (ii.category IS NULL AND ic.id IS NOT NULL)
   ORDER BY ic.checked_out_at DESC`;
 
+// Movements of archived items are intentionally still listed: history is preserved.
 const RECENT_MOVEMENTS_SQL = `
   SELECT sm.id, ii.name AS item_name, sm.movement_type, sm.quantity_changed,
          sm.created_at, u.email AS processed_by

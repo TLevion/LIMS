@@ -20,7 +20,12 @@ function applyDelta(currentQty, movementType, amount) {
   return OUTBOUND_MOVEMENTS.includes(movementType) ? currentQty - amount : currentQty + amount;
 }
 
-/** Keeps the custody ledger in sync for Tools that are taken or returned. */
+/**
+ * Custody model (finding P5). item_checkouts is the custody ledger for returnable
+ * assets only, i.e. category Tool. Components and Prototypes are consumed when
+ * issued: they are recorded in stock_movements but never in item_checkouts.
+ * This holds for BOTH entry points (single movement and cart checkout).
+ */
 async function syncToolCustody({ item, movementType, quantity, userId, checkoutId }, db) {
   if (item.category !== CATEGORIES.TOOL) return;
 
@@ -32,6 +37,25 @@ async function syncToolCustody({ item, movementType, quantity, userId, checkoutI
   }
 }
 
+/**
+ * The single write path for stock changes (stock row + custody + audit row).
+ * Both logMovement and checkoutCart go through it, so every change to
+ * inventory_items.quantity leaves a stock_movements row. `item` must already be
+ * row-locked by the caller.
+ */
+async function applyMovement({ item, movementType, quantity, userId, checkoutId = null, notes = '', insufficientError }, db) {
+  const updatedQty = applyDelta(Number(item.quantity), movementType, quantity);
+  if (updatedQty < 0) throw insufficientError;
+
+  await itemRepo.updateQuantity(item.id, updatedQty, db);
+  await syncToolCustody({ item, movementType, quantity, userId, checkoutId }, db);
+  await movementRepo.insert({
+    itemId: item.id, userId, movementType,
+    quantityChanged: quantity, resultingQuantity: updatedQty, notes,
+  }, db);
+  return updatedQty;
+}
+
 async function logMovement(user, body) {
   const itemId = toId(body.item_id, 'item_id');
   const movementType = oneOf(body.movement_type, Object.values(MOVEMENT_TYPES), 'movement_type');
@@ -41,19 +65,10 @@ async function logMovement(user, body) {
 
   const { item, newQty } = await withTransaction(async (db) => {
     const locked = await lockExistingItem(itemId, db, AppError.notFound('Item not found.'));
-    const updatedQty = applyDelta(Number(locked.quantity), movementType, quantity);
-
-    if (updatedQty < 0) {
-      throw AppError.badRequest('Transaction rejected. Insufficient inventory quantity available.');
-    }
-
-    await itemRepo.updateQuantity(itemId, updatedQty, db);
-    await syncToolCustody({ item: locked, movementType, quantity, userId: user.id, checkoutId }, db);
-    await movementRepo.insert({
-      itemId, userId: user.id, movementType,
-      quantityChanged: quantity, resultingQuantity: updatedQty, notes,
+    const updatedQty = await applyMovement({
+      item: locked, movementType, quantity, userId: user.id, checkoutId, notes,
+      insufficientError: AppError.badRequest('Transaction rejected. Insufficient inventory quantity available.'),
     }, db);
-
     return { item: locked, newQty: updatedQty };
   });
 
@@ -95,19 +110,16 @@ async function checkoutCart(user, cartItems) {
         AppError.badRequest(`Item ID ${itemId} does not exist in our active inventory schema.`),
       );
 
-      const available = Number(item.quantity);
-      if (available < takeQty) {
-        throw AppError.badRequest(`Insufficient volume stock for item: ${item.name}.`);
-      }
-      const newQty = available - takeQty;
+      const newQty = await applyMovement({
+        item, movementType: MOVEMENT_TYPES.CHECK_OUT, quantity: takeQty, userId: user.id,
+        notes: 'Cart checkout',
+        insufficientError: AppError.badRequest(`Insufficient volume stock for item: ${item.name}.`),
+      }, db);
 
-      await checkoutRepo.insert({ itemId, userId: user.id, quantity: takeQty }, db);
-
-      // Tools are never removed; consumables that reach zero are purged.
+      // Tools are never removed; a consumable that reaches zero is archived (soft
+      // delete), so its movement history survives (finding P4).
       if (item.category !== CATEGORIES.TOOL && newQty === 0) {
-        await itemRepo.purge(itemId, db);
-      } else {
-        await itemRepo.updateQuantity(itemId, newQty, db);
+        await itemRepo.archive(itemId, db);
       }
     }
   });
